@@ -9,3 +9,12 @@ Students and teachers with a school email address get Plus free for one year. Th
 
 ## Refunds
 If you are not happy with a paid plan, request a refund within 14 days of the charge and you get your money back in full. Refunds go back to the original card and usually show up within 5 to 7 business days.
+
+## Account and login
+To reset a forgotten password, click "Forgot password" on the sign-in screen. We email you a reset link that stays valid for 30 minutes.
+
+Two-factor authentication adds a second step at login. Turn it on in Settings > Security and scan the QR code with any authenticator app. Save the ten backup codes somewhere safe, because each one works only once.
+
+If your account is locked after five failed sign-in attempts, wait 15 minutes or reset your password to unlock it right away.
+
+To delete your account, go to Settings > Account > Delete account. Your notes are kept for 30 days in case you change your mind, then they are erased permanently.
