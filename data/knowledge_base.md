@@ -18,3 +18,10 @@ Two-factor authentication adds a second step at login. Turn it on in Settings > 
 If your account is locked after five failed sign-in attempts, wait 15 minutes or reset your password to unlock it right away.
 
 To delete your account, go to Settings > Account > Delete account. Your notes are kept for 30 days in case you change your mind, then they are erased permanently.
+
+## Offline mode and sync
+The desktop and mobile apps work without an internet connection. Edits you make offline are saved on the device and sync automatically the next time you connect.
+
+When the same note is edited on two devices while offline, Orbit Notes keeps both versions and marks the note with a "conflict" badge so you can choose which one to keep.
+
+Sync usually finishes within a few seconds. If a note is stuck, pull down on the note list (mobile) or press Ctrl+R (desktop) to force a sync.
