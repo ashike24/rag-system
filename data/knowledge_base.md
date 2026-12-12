@@ -37,3 +37,8 @@ Up to 25 people can edit the same note at the same time, and you see their curso
 Export a single note as PDF, Markdown or Word from the note menu. To export everything at once, use Settings > Data > Export all, which emails you a zip file of all your notebooks.
 
 Version history keeps every saved change for 30 days on Free and for one year on Plus and Team. Open a note's menu and choose "Version history" to restore an older copy.
+
+## Search
+Search looks inside note titles, note text and text inside images and scanned PDFs. Put a phrase in double quotes to match it exactly.
+
+Use tag:recipes to show only notes with a tag, or before:2026-01-01 to find notes last edited before a date.
