@@ -32,3 +32,8 @@ Share a note by clicking the Share button and entering an email address. You can
 Public links let anyone with the link read a note without signing in. You can turn a public link off at any time, and the old link stops working immediately.
 
 Up to 25 people can edit the same note at the same time, and you see their cursors live.
+
+## Export and backup
+Export a single note as PDF, Markdown or Word from the note menu. To export everything at once, use Settings > Data > Export all, which emails you a zip file of all your notebooks.
+
+Version history keeps every saved change for 30 days on Free and for one year on Plus and Team. Open a note's menu and choose "Version history" to restore an older copy.
