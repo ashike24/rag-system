@@ -1,0 +1,30 @@
+# Usage:
+#   .\run.ps1 setup                      create the virtual env and install packages
+#   .\run.ps1 test                       run the unit tests
+#   .\run.ps1 embed "some text"          show an embedding
+#   .\run.ps1 ask "how do I reset my password?"
+#   .\run.ps1 eval                       run the retrieval evaluation
+param(
+    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval")]
+    [string]$Command = "eval",
+    [Parameter(Position = 1)][string]$Text = ""
+)
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+$python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+
+if ($Command -eq "setup" -or -not (Test-Path $python)) {
+    Write-Host "Creating virtual environment..." -ForegroundColor Cyan
+    py -3 -m venv .venv
+    if ($LASTEXITCODE -ne 0) { python -m venv .venv }
+    & $python -m pip install --upgrade pip
+    & $python -m pip install -r requirements.txt
+    if ($Command -eq "setup") { Write-Host "Setup done." -ForegroundColor Green; exit 0 }
+}
+
+switch ($Command) {
+    "test"  { & $python -m pytest -q tests }
+    "embed" { & $python main.py embed $Text }
+    "ask"   { & $python main.py ask $Text }
+    "eval"  { & $python main.py eval }
+}
