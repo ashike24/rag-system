@@ -67,3 +67,13 @@ tests/               pytest unit tests
 main.py              command line interface
 run.ps1              PowerShell runner
 ```
+
+## Results
+
+Run `.\run.ps1 eval` and the full table is saved to [`results/eval_report.md`](results/eval_report.md).
+
+## Ideas for next steps
+
+- Add the generation step: send the top chunks to an LLM to write the final answer.
+- Try hybrid search (BM25 + vectors).
+- Swap the numpy index for FAISS or Chroma for larger corpora.
