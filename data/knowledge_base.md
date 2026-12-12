@@ -45,3 +45,6 @@ Use tag:recipes to show only notes with a tag, or before:2026-01-01 to find note
 
 ## Keyboard shortcuts
 Press Ctrl+N to create a new note and Ctrl+K to open the quick switcher. Ctrl+Shift+F searches across all notebooks. On a Mac, use Cmd instead of Ctrl.
+
+## Limits
+A single attachment can be up to 25 MB on Free and 200 MB on paid plans. A note can hold up to 10,000 blocks of text before it slows down.
