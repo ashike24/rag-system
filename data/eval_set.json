@@ -1,0 +1,19 @@
+[
+  {"question": "How much does the Team plan cost?", "answer_contains": "$12 per user per month"},
+  {"question": "Do I save money if I pay yearly?", "answer_contains": "saves 20 percent"},
+  {"question": "Is there a discount for students?", "answer_contains": "school email address"},
+  {"question": "Can I get my money back?", "answer_contains": "within 14 days"},
+  {"question": "How long is the password reset link valid?", "answer_contains": "30 minutes"},
+  {"question": "How do I set up 2FA?", "answer_contains": "authenticator app"},
+  {"question": "I typed the wrong password too many times and can't log in", "answer_contains": "five failed sign-in attempts"},
+  {"question": "What happens to my notes after I close my account?", "answer_contains": "erased permanently"},
+  {"question": "Can I use the app on a plane with no wifi?", "answer_contains": "without an internet connection"},
+  {"question": "I edited the same note on my phone and laptop, which version wins?", "answer_contains": "conflict"},
+  {"question": "How do I let someone read a note without an account?", "answer_contains": "Public links"},
+  {"question": "How many people can edit a note together?", "answer_contains": "25 people"},
+  {"question": "How do I download all my data?", "answer_contains": "Export all"},
+  {"question": "Can I undo changes from last month?", "answer_contains": "Version history keeps"},
+  {"question": "Does search find text in photos?", "answer_contains": "text inside images"},
+  {"question": "What's the shortcut for a new note?", "answer_contains": "Ctrl+N"},
+  {"question": "What is the biggest file I can attach?", "answer_contains": "200 MB"}
+]
