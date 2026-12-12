@@ -25,3 +25,10 @@ The desktop and mobile apps work without an internet connection. Edits you make 
 When the same note is edited on two devices while offline, Orbit Notes keeps both versions and marks the note with a "conflict" badge so you can choose which one to keep.
 
 Sync usually finishes within a few seconds. If a note is stuck, pull down on the note list (mobile) or press Ctrl+R (desktop) to force a sync.
+
+## Sharing and collaboration
+Share a note by clicking the Share button and entering an email address. You can give people view, comment or edit access.
+
+Public links let anyone with the link read a note without signing in. You can turn a public link off at any time, and the old link stops working immediately.
+
+Up to 25 people can edit the same note at the same time, and you see their cursors live.
