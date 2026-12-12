@@ -42,3 +42,6 @@ Version history keeps every saved change for 30 days on Free and for one year on
 Search looks inside note titles, note text and text inside images and scanned PDFs. Put a phrase in double quotes to match it exactly.
 
 Use tag:recipes to show only notes with a tag, or before:2026-01-01 to find notes last edited before a date.
+
+## Keyboard shortcuts
+Press Ctrl+N to create a new note and Ctrl+K to open the quick switcher. Ctrl+Shift+F searches across all notebooks. On a Mac, use Cmd instead of Ctrl.
