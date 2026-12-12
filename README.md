@@ -34,3 +34,36 @@ question --embedder.py--> vector --+--> vector_store.py: top 20 by cosine simila
 | Retrieval | Dot product of normalised vectors (cosine) | Exact search, enough for small corpora |
 | Reranking | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Reads question and chunk together, so it ranks more precisely |
 | Evaluation | hit@k, Mean Reciprocal Rank | "Right chunk in the top 5?" as a number |
+
+## Run it (Windows PowerShell)
+
+Needs Python 3.10+ and Git. The first run downloads two small models (about 100 MB).
+
+```powershell
+.\run.ps1 setup                                  # create .venv and install packages
+.\run.ps1 test                                   # unit tests
+.\run.ps1 embed "chunk"                          # chunk -> [0.12, -0.48, 0.91, ...]
+.\run.ps1 ask "I forgot my password, what now?"  # top 5 chunks after reranking
+.\run.ps1 eval                                   # retrieval vs retrieval + rerank
+```
+
+If PowerShell blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass` first.
+
+## Project structure
+
+```
+rag/
+  chunker.py       split markdown into chunks
+  embedder.py      text -> normalised vectors
+  vector_store.py  numpy vector index, saved to disk
+  retriever.py     build/load index, top-k search
+  reranker.py      cross-encoder reranking
+  metrics.py       hit@k and MRR
+  evaluate.py      runs the evaluation and writes results/eval_report.md
+data/
+  knowledge_base.md  sample help-center docs (fictional "Orbit Notes" app)
+  eval_set.json      17 questions with the text their answer chunk must contain
+tests/               pytest unit tests
+main.py              command line interface
+run.ps1              PowerShell runner
+```
