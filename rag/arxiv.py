@@ -39,3 +39,13 @@ def search(query: str, max_results: int = 25) -> list[dict]:
     time.sleep(DELAY_SECONDS)
     return papers
 
+
+def download_pdf(arxiv_id: str, folder: Path) -> Path:
+    """Download one paper's PDF unless it is already on disk."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{arxiv_id.replace('/', '_')}.pdf"
+    if path.exists() and path.stat().st_size > 0:
+        return path
+    path.write_bytes(_get(f"https://arxiv.org/pdf/{arxiv_id}", timeout=120))
+    time.sleep(DELAY_SECONDS)
+    return path
