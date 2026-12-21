@@ -3,6 +3,8 @@
   python main.py embed "some text"      show the vector for a piece of text
   python main.py ask "your question"    retrieve + rerank the best chunks
   python main.py eval                   score retrieval with and without reranking
+  python main.py corpus-search          pick ~50 arXiv papers and list their titles
+  python main.py corpus                 download, extract and chunk those papers
 """
 import argparse
 import os
@@ -24,9 +26,26 @@ def main() -> None:
     p_eval = sub.add_parser("eval", help="run the retrieval evaluation")
     p_eval.add_argument("--k", type=int, default=5)
     p_eval.add_argument("--no-rerank", action="store_true")
+    sub.add_parser("corpus-search", help="pick the arXiv papers and list them")
+    sub.add_parser("corpus", help="download and chunk the papers")
     args = parser.parse_args()
     if os.name == "nt":
         os.system("")  # turn on coloured output in the Windows console
+
+    if args.command == "corpus-search":
+        from rag.corpus import PAPERS_FILE, select_papers
+        papers = select_papers()
+        for i, p in enumerate(papers, start=1):
+            print(f"{i:2d}. [{p['topic']}] {p['id']}  {p['title']}")
+        print(f"\n{len(papers)} papers saved to {PAPERS_FILE}")
+        return
+    if args.command == "corpus":
+        from rag.corpus import CHUNKS_FILE, build_corpus
+        stats = build_corpus()
+        print(f"\n{stats['papers']} papers -> {stats['chunks']} chunks in {CHUNKS_FILE}")
+        if stats["failed"]:
+            print(f"Skipped: {', '.join(stats['failed'])}")
+        return
 
     from rag.embedder import Embedder
     embedder = Embedder()

@@ -1,0 +1,658 @@
+[
+  {
+    "id": "2502.04917v2",
+    "title": "Complex Physics-Informed Neural Network",
+    "published": "2025-02-07",
+    "authors": [
+      "Chenhao Si",
+      "Ming Yan",
+      "Xin Li",
+      "Zhihong Xia"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2104.02741v1",
+    "title": "Conditional physics informed neural networks",
+    "published": "2021-04-06",
+    "authors": [
+      "Alexander Kovacs",
+      "Lukas Exl",
+      "Alexander Kornell",
+      "Johann Fischbacher",
+      "Markus Hovorka",
+      "Markus Gusenbauer",
+      "Leoni Breth",
+      "Harald Oezelt",
+      "Masao Yano",
+      "Noritsugu Sakuma",
+      "Akihito Kinoshita",
+      "Tetsuya Shoji",
+      "Akira Kato",
+      "Thomas Schrefl"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2501.15908v1",
+    "title": "Evidential Physics-Informed Neural Networks",
+    "published": "2025-01-27",
+    "authors": [
+      "Hai Siong Tan",
+      "Kuancheng Wang",
+      "Rafe McBeth"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2612.08615v1",
+    "title": "Adaptive Physics-Informed Neural Networks",
+    "published": "2026-12-05",
+    "authors": [
+      "Assaf Zimand",
+      "Shai Dekel"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2306.15969v4",
+    "title": "Separable Physics-Informed Neural Networks",
+    "published": "2023-06-28",
+    "authors": [
+      "Junwoo Cho",
+      "Seungtae Nam",
+      "Hyunmo Yang",
+      "Seok-Bae Yun",
+      "Youngjoon Hong",
+      "Eunbyung Park"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2405.08111v1",
+    "title": "Conformalized Physics-Informed Neural Networks",
+    "published": "2024-05-13",
+    "authors": [
+      "Lena Podina",
+      "Mahdi Torabi Rad",
+      "Mohammad Kohandel"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2402.00531v1",
+    "title": "Preconditioning for Physics-Informed Neural Networks",
+    "published": "2024-02-01",
+    "authors": [
+      "Songming Liu",
+      "Chang Su",
+      "Jiachen Yao",
+      "Zhongkai Hao",
+      "Hang Su",
+      "Youjia Wu",
+      "Jun Zhu"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2409.19895v2",
+    "title": "Fourier Domain Physics Informed Neural Network",
+    "published": "2024-09-30",
+    "authors": [
+      "Jonathan Musgrave",
+      "Shu-Wei Huang"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2605.02352v1",
+    "title": "Geometric Quantum Physics Informed Neural Network",
+    "published": "2026-05-04",
+    "authors": [
+      "Wai-Hong Tam",
+      "Reza Safari",
+      "Hiromichi Matsuyama"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2210.14795v2",
+    "title": "Enforcing Dirichlet boundary conditions in physics-informed neural networks and variational physics-informed neural networks",
+    "published": "2022-10-26",
+    "authors": [
+      "S. Berrone",
+      "C. Canuto",
+      "M. Pintore",
+      "N. Sukumar"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2409.03239v1",
+    "title": "DiffGrad for Physics-Informed Neural Networks",
+    "published": "2024-09-05",
+    "authors": [
+      "Jamshaid Ul Rahman",
+      " Nimra"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2408.16806v1",
+    "title": "Physics-Informed Neural Networks and Extensions",
+    "published": "2024-08-29",
+    "authors": [
+      "Maziar Raissi",
+      "Paris Perdikaris",
+      "Nazanin Ahmadi",
+      "George Em Karniadakis"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2308.16910v3",
+    "title": "Robust Variational Physics-Informed Neural Networks",
+    "published": "2023-08-31",
+    "authors": [
+      "Sergio Rojas",
+      "Pawe\u0142 Maczuga",
+      "Judit Mu\u00f1oz-Matute",
+      "David Pardo",
+      "Maciej Paszynski"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2402.04390v3",
+    "title": "Densely Multiplied Physics Informed Neural Networks",
+    "published": "2024-02-06",
+    "authors": [
+      "Feilong Jiang",
+      "Xiaonan Hou",
+      "Min Xia"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2107.04320v1",
+    "title": "IDRLnet: A Physics-Informed Neural Network Library",
+    "published": "2021-07-09",
+    "authors": [
+      "Wei Peng",
+      "Jun Zhang",
+      "Weien Zhou",
+      "Xiaoyu Zhao",
+      "Wen Yao",
+      "Xiaoqian Chen"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2303.02890v1",
+    "title": "An Analysis of Physics-Informed Neural Networks",
+    "published": "2023-03-06",
+    "authors": [
+      "Edward Small"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "1811.08967v1",
+    "title": "fPINNs: Fractional Physics-Informed Neural Networks",
+    "published": "2018-11-20",
+    "authors": [
+      "Guofei Pang",
+      "Lu Lu",
+      "George Em Karniadakis"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2507.08121v1",
+    "title": "Quasi-Random Physics-informed Neural Networks",
+    "published": "2025-07-10",
+    "authors": [
+      "Tianchi Yu",
+      "Ivan Oseledets"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2205.14148v1",
+    "title": "Enhanced physics-informed neural networks for hyperelasticity",
+    "published": "2022-05-24",
+    "authors": [
+      "Diab W. Abueidda",
+      "Seid Koric",
+      "Erman Guleryuz",
+      "Nahil A. Sobh"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2207.14230v1",
+    "title": "Physics-informed neural networks for diffraction tomography",
+    "published": "2022-07-28",
+    "authors": [
+      "Amirhossein Saba",
+      "Carlo Gigli",
+      "Ahmed B. Ayoub",
+      "Demetri Psaltis"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "1911.03737v3",
+    "title": "Physics-Informed Neural Networks for Power Systems",
+    "published": "2019-11-09",
+    "authors": [
+      "George S. Misyris",
+      "Andreas Venzke",
+      "Spyros Chatzivasileiadis"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2505.11117v3",
+    "title": "Dual-Balancing for Physics-Informed Neural Networks",
+    "published": "2025-05-16",
+    "authors": [
+      "Chenhong Zhou",
+      "Jie Chen",
+      "Zaifeng Yang",
+      "Ching Eng Png"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2609.30966v1",
+    "title": "Gradient Surgery for Physics-Informed Neural Networks",
+    "published": "2026-09-25",
+    "authors": [
+      "Thomas Borsani",
+      "Giuseppe Di Fatta"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2503.18181v1",
+    "title": "Adaptive Physics-informed Neural Networks: A Survey",
+    "published": "2025-03-23",
+    "authors": [
+      "Edgar Torres",
+      "Jonathan Schiefer",
+      "Mathias Niepert"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2206.06287v2",
+    "title": "Physics-informed neural networks for quantum control",
+    "published": "2022-06-13",
+    "authors": [
+      "Ariel Norambuena",
+      "Marios Mattheakis",
+      "Francisco J. Gonz\u00e1lez",
+      "Ra\u00fal Coto"
+    ],
+    "topic": "pinn"
+  },
+  {
+    "id": "2301.12471v2",
+    "title": "Maximising Weather Forecasting Accuracy through the Utilisation of Graph Neural Networks and Dynamic GNNs",
+    "published": "2023-01-29",
+    "authors": [
+      "Gaganpreet Singh",
+      "Surya Durbha",
+      "Shreelakshmi C R"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2301.09152v2",
+    "title": "Prompt Federated Learning for Weather Forecasting: Toward Foundation Models on Meteorological Data",
+    "published": "2023-01-22",
+    "authors": [
+      "Shengchao Chen",
+      "Guodong Long",
+      "Tao Shen",
+      "Jing Jiang"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2506.10868v1",
+    "title": "A multi-scale loss formulation for learning a probabilistic model with proper score optimisation",
+    "published": "2025-06-12",
+    "authors": [
+      "Simon Lang",
+      "Martin Leutbecher",
+      "Pedro Maciel"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2312.02658v2",
+    "title": "Do AI models produce better weather forecasts than physics-based models? A quantitative evaluation case study of Storm Ciar\u00e1n",
+    "published": "2023-12-05",
+    "authors": [
+      "Andrew J. Charlton-Perez",
+      "Helen F. Dacre",
+      "Simon Driscoll",
+      "Suzanne L. Gray",
+      "Ben Harvey",
+      "Natalie J. Harvey",
+      "Kieran M. R. Hunt",
+      "Robert W. Lee",
+      "Ranjini Swaminathan",
+      "Remy Vandaele",
+      "Ambrogio Volont\u00e9"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2502.08555v1",
+    "title": "A Machine Learning-Ready Data Processing Tool for Near Real-Time Forecasting",
+    "published": "2025-02-12",
+    "authors": [
+      "Maher A Dayeh",
+      "Michael J Starkey",
+      "Subhamoy Chatterjee",
+      "Heather Elliott",
+      "Samuel Hart",
+      "Kimberly Moreland"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2610.10057v1",
+    "title": "WxFM-XL: Adapting Univariate Foundation Models to Multi-Station Weather Forecasting",
+    "published": "2026-10-07",
+    "authors": [
+      "Xiao Wang",
+      "Changjian Chen",
+      "Zhuo Tang",
+      "Rongwen Li",
+      "Hongwu Liu",
+      "Kenli Li"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "1406.3726v1",
+    "title": "Evaluation of Machine Learning Techniques for Green Energy Prediction",
+    "published": "2014-06-14",
+    "authors": [
+      "Ankur Sahai"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2406.04759v2",
+    "title": "Probabilistic Weather Forecasting with Hierarchical Graph Neural Networks",
+    "published": "2024-06-07",
+    "authors": [
+      "Joel Oskarsson",
+      "Tomas Landelius",
+      "Marc Peter Deisenroth",
+      "Fredrik Lindsten"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2408.05472v2",
+    "title": "FuXi Weather: A data-to-forecast machine learning system for global weather",
+    "published": "2024-08-10",
+    "authors": [
+      "Xiuyu Sun",
+      "Xiaohui Zhong",
+      "Xiaoze Xu",
+      "Yuanqing Huang",
+      "Hao Li",
+      "J. David Neelin",
+      "Deliang Chen",
+      "Jie Feng",
+      "Wei Han",
+      "Libo Wu",
+      "Yuan Qi"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2508.01426v2",
+    "title": "UniExtreme: A Universal Foundation Model for Extreme Weather Forecasting",
+    "published": "2025-08-02",
+    "authors": [
+      "Hang Ni",
+      "Weijia Zhang",
+      "Hao Liu"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2504.09340v1",
+    "title": "Building Machine Learning Limited Area Models: Kilometer-Scale Weather Forecasting in Realistic Settings",
+    "published": "2025-04-12",
+    "authors": [
+      "Simon Adamov",
+      "Joel Oskarsson",
+      "Leif Denby",
+      "Tomas Landelius",
+      "Kasper Hintz",
+      "Simon Christiansen",
+      "Irene Schicker",
+      "Carlos Osuna",
+      "Fredrik Lindsten",
+      "Oliver Fuhrer",
+      "Sebastian Schemm"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2212.12794v2",
+    "title": "GraphCast: Learning skillful medium-range global weather forecasting",
+    "published": "2022-12-24",
+    "authors": [
+      "Remi Lam",
+      "Alvaro Sanchez-Gonzalez",
+      "Matthew Willson",
+      "Peter Wirnsberger",
+      "Meire Fortunato",
+      "Ferran Alet",
+      "Suman Ravuri",
+      "Timo Ewalds",
+      "Zach Eaton-Rosen",
+      "Weihua Hu",
+      "Alexander Merose",
+      "Stephan Hoyer",
+      "George Holland",
+      "Oriol Vinyals",
+      "Jacklynn Stott",
+      "Alexander Pritzel",
+      "Shakir Mohamed",
+      "Peter Battaglia"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2603.06712v1",
+    "title": "Uncertainty-Aware Solar Flare Regression",
+    "published": "2026-03-05",
+    "authors": [
+      "Jinsu Hong",
+      "Chetraj Pandey",
+      "Berkay Aydin"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2509.00653v1",
+    "title": "IndiaWeatherBench: A Dataset and Benchmark for Data-Driven Regional Weather Forecasting over India",
+    "published": "2025-08-31",
+    "authors": [
+      "Tung Nguyen",
+      "Harkanwar Singh",
+      "Nilay Naharas",
+      "Lucas Bandarkar",
+      "Aditya Grover"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2308.13983v3",
+    "title": "Interpolation of mountain weather forecasts by machine learning",
+    "published": "2023-08-27",
+    "authors": [
+      "Kazuma Iwase",
+      "Tomoyuki Takenawa"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2405.06590v1",
+    "title": "Decomposing weather forecasting into advection and convection with neural networks",
+    "published": "2024-05-10",
+    "authors": [
+      "Mengxuan Chen",
+      "Ziqi Yuan",
+      "Jinxiao Zhang",
+      "Runmin Dong",
+      "Haohuan Fu"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2610.03313v1",
+    "title": "SDECast: Probabilistic Weather Forecasting in Continuous Time with Neural SDEs",
+    "published": "2026-10-02",
+    "authors": [
+      "Maria Marchenko",
+      "Martin Andrae",
+      "Fredrik Lindsten",
+      "Christian A. Naesseth"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2610.06509v2",
+    "title": "Xaurora: Generative Weather Forecasting with Denoising Stochastic Interpolants from a Foundation Model Prior",
+    "published": "2026-10-05",
+    "authors": [
+      "Eliot Walt",
+      "Miltiadis Kofinas",
+      "Nikolaj M\u00fccke",
+      "Efstratios Gavves",
+      "Dim Coumou"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2212.04487v2",
+    "title": "Physics-constrained deep learning postprocessing of temperature and humidity",
+    "published": "2022-12-07",
+    "authors": [
+      "Francesco Zanetta",
+      "Daniele Nerini",
+      "Tom Beucler",
+      "Mark A. Liniger"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2309.10808v2",
+    "title": "AI Foundation Models for Weather and Climate: Applications, Design, and Implementation",
+    "published": "2023-09-19",
+    "authors": [
+      "S. Karthik Mukkavilli",
+      "Daniel Salles Civitarese",
+      "Johannes Schmude",
+      "Johannes Jakubik",
+      "Anne Jones",
+      "Nam Nguyen",
+      "Christopher Phillips",
+      "Sujit Roy",
+      "Shraddha Singh",
+      "Campbell Watson",
+      "Raghu Ganti",
+      "Hendrik Hamann",
+      "Udaysankar Nair",
+      "Rahul Ramachandran",
+      "Kommy Weldemariam"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "1905.08736v1",
+    "title": "Identification of synoptic weather types over Taiwan area with multiple classifiers",
+    "published": "2019-05-21",
+    "authors": [
+      "Shih-Hao Su",
+      "Jung-Lien Chu",
+      "Ting-Shuo Yo",
+      "Lee-Yaw Lin"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2510.09484v3",
+    "title": "CRPS-LAM: Probabilistic Regional Weather Forecasting with Continuous Ranked Probability Score",
+    "published": "2025-10-10",
+    "authors": [
+      "Erik Larsson",
+      "Joel Oskarsson",
+      "Tomas Landelius",
+      "Fredrik Lindsten"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2405.07534v1",
+    "title": "BharatBench: Dataset for data-driven weather forecasting over India",
+    "published": "2024-05-13",
+    "authors": [
+      "Animesh Choudhury",
+      "Jagabandhu Panda",
+      "Asmita Mukherjee"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2406.01465v2",
+    "title": "AIFS -- ECMWF's data-driven forecasting system",
+    "published": "2024-06-03",
+    "authors": [
+      "Simon Lang",
+      "Mihai Alexe",
+      "Matthew Chantry",
+      "Jesper Dramsch",
+      "Florian Pinault",
+      "Baudouin Raoult",
+      "Mariana C. A. Clare",
+      "Christian Lessig",
+      "Michael Maier-Gerber",
+      "Linus Magnusson",
+      "Zied Ben Bouall\u00e8gue",
+      "Ana Prieto Nemesio",
+      "Peter D. Dueben",
+      "Andrew Brown",
+      "Florian Pappenberger",
+      "Florence Rabier"
+    ],
+    "topic": "weather"
+  },
+  {
+    "id": "2501.10866v1",
+    "title": "QGAPHEnsemble : Combining Hybrid QLSTM Network Ensemble via Adaptive Weighting for Short Term Weather Forecasting",
+    "published": "2025-01-18",
+    "authors": [
+      "Anuvab Sen",
+      "Udayon Sen",
+      "Mayukhi Paul",
+      "Apurba Prasad Padhy",
+      "Sujith Sai",
+      "Aakash Mallik",
+      "Chhandak Mallick"
+    ],
+    "topic": "weather"
+  }
+]
