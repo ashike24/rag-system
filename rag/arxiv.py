@@ -5,6 +5,12 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+try:  # use the operating system's certificate store (fixes SSL errors on Windows)
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 API_URL = "https://export.arxiv.org/api/query"
 ATOM = "{http://www.w3.org/2005/Atom}"
 USER_AGENT = "rag-system/2.0 (research project; github.com/ashike24/rag-system)"
