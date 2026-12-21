@@ -4,8 +4,10 @@
 #   .\run.ps1 embed "some text"          show an embedding
 #   .\run.ps1 ask "how do I reset my password?"
 #   .\run.ps1 eval                       run the retrieval evaluation
+#   .\run.ps1 corpus-search              pick the arXiv papers and list their titles
+#   .\run.ps1 corpus                     download, extract and chunk the papers
 param(
-    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval")]
+    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus")]
     [string]$Command = "eval",
     [Parameter(Position = 1)][string]$Text = ""
 )
@@ -27,4 +29,6 @@ switch ($Command) {
     "embed" { & $python main.py embed $Text }
     "ask"   { & $python main.py ask $Text }
     "eval"  { & $python main.py eval }
+    "corpus-search" { & $python main.py corpus-search }
+    "corpus" { & $python main.py corpus }
 }
