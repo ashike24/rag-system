@@ -1,0 +1,39 @@
+"""Hybrid retrieval over the paper corpus.
+
+Four modes, so the evaluation can compare them:
+  bm25           keyword search only
+  dense          embedding search only
+  hybrid         both, merged with Reciprocal Rank Fusion (RRF)
+  hybrid+rerank  hybrid, then a cross-encoder re-orders the top candidates
+"""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+
+MODES = ("bm25", "dense", "hybrid", "hybrid+rerank")
+INDEX_DIR = Path("index/papers")
+TOKEN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+STOPWORDS = set("""a an and are as at be by can for from has have how in into is it its of on or
+such that the their then there these this to was we were what when which while with""".split())
+
+
+def tokenize(text: str) -> list[str]:
+    return [t for t in TOKEN.findall(text.lower()) if t not in STOPWORDS]
+
+
+def chunk_text(chunk: dict) -> str:
+    """What gets indexed: the paper title gives each chunk its context."""
+    return f"{chunk['title']}. {chunk['text']}"
+
+
+def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[tuple[str, float]]:
+    """Merge ranked id lists: each list adds 1 / (k + rank) to an id's score."""
+    scores: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, chunk_id in enumerate(ranking, start=1):
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+
