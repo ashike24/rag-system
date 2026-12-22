@@ -37,3 +37,15 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[tuple
             scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
     return sorted(scores.items(), key=lambda item: (-item[1], item[0]))
 
+
+class BM25Index:
+    def __init__(self, chunks: list[dict]):
+        from rank_bm25 import BM25Okapi
+        self.ids = [c["id"] for c in chunks]
+        self.bm25 = BM25Okapi([tokenize(chunk_text(c)) for c in chunks])
+
+    def search(self, query: str, k: int) -> list[tuple[str, float]]:
+        scores = self.bm25.get_scores(tokenize(query))
+        top = np.argsort(-scores)[:k]
+        return [(self.ids[i], float(scores[i])) for i in top]
+
