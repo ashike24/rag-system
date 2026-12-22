@@ -80,3 +80,39 @@ class AgenticRAG:
                           json_mode=True, max_tokens=60)
         query = str(parse_json(text).get("query", "")).strip()
         return query or question
+
+    def run(self, question: str) -> RAGResult:
+        cfg = self.config
+        result = RAGResult(question=question, answer="", refused=False,
+                           cited_chunks=[], used_chunks=[], queries=[question])
+        chunks = self.retriever.retrieve(question, mode=cfg.retrieval_mode, k=cfg.k)
+        result.trace.append(f"retrieved {len(chunks)} chunks ({cfg.retrieval_mode})")
+
+        if cfg.grade:
+            relevant = self._grade(result, question, chunks)
+            if not relevant and cfg.rewrite:
+                query = self._rewrite(result, question)
+                result.queries.append(query)
+                result.trace.append(f"rewrote query: {query}")
+                chunks = self.retriever.retrieve(query, mode=cfg.retrieval_mode, k=cfg.k)
+                relevant = self._grade(result, question, chunks)
+            if not relevant:
+                result.refused, result.answer = True, prompts.REFUSAL
+                result.trace.append("refused: no relevant sources")
+                return result
+            chunks = relevant
+
+        result.used_chunks = [c["id"] for c in chunks]
+        answer = self._call(result, prompts.ANSWER_SYSTEM,
+                            prompts.ANSWER_USER.format(question=question,
+                                                       sources=format_sources(chunks)))
+        if answer.strip().upper().startswith(prompts.INSUFFICIENT):
+            result.refused, result.answer = True, prompts.REFUSAL
+            result.trace.append("refused: model said the sources are insufficient")
+            return result
+
+        result.answer = answer
+        numbers = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
+        result.cited_chunks = [chunks[n - 1]["id"] for n in sorted(numbers) if 1 <= n <= len(chunks)]
+        result.trace.append(f"answered citing {len(result.cited_chunks)} chunks")
+        return result
