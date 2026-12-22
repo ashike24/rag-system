@@ -50,3 +50,18 @@ class OllamaClient:
                            completion_tokens=data.get("eval_count", 0),
                            seconds=time.perf_counter() - start)
 
+
+def parse_json(text: str) -> dict:
+    """Parse a JSON object from model output, tolerating extra text around it."""
+    try:
+        value = json.loads(text)
+        return value if isinstance(value, dict) else {}
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", text, re.S)
+        if match:
+            try:
+                value = json.loads(match.group())
+                return value if isinstance(value, dict) else {}
+            except json.JSONDecodeError:
+                pass
+    return {}
