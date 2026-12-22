@@ -3,3 +3,4 @@ numpy>=1.26
 pytest>=8.0
 pypdf>=5.0
 truststore>=0.9
+rank-bm25>=0.2

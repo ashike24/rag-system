@@ -5,6 +5,8 @@
   python main.py eval                   score retrieval with and without reranking
   python main.py corpus-search          pick ~50 arXiv papers and list their titles
   python main.py corpus                 download, extract and chunk those papers
+  python main.py search "question"      hybrid search + reranking over the papers
+  python main.py search "q" --compare   top 3 from each of the 4 retrieval modes
 """
 import argparse
 import os
@@ -28,6 +30,13 @@ def main() -> None:
     p_eval.add_argument("--no-rerank", action="store_true")
     sub.add_parser("corpus-search", help="pick the arXiv papers and list them")
     sub.add_parser("corpus", help="download and chunk the papers")
+    p_search = sub.add_parser("search", help="search the paper corpus")
+    p_search.add_argument("query")
+    p_search.add_argument("--mode", default="hybrid+rerank",
+                          choices=["bm25", "dense", "hybrid", "hybrid+rerank"])
+    p_search.add_argument("--k", type=int, default=5)
+    p_search.add_argument("--compare", action="store_true",
+                          help="show the top 3 from every retrieval mode")
     args = parser.parse_args()
     if os.name == "nt":
         os.system("")  # turn on coloured output in the Windows console
@@ -45,6 +54,21 @@ def main() -> None:
         print(f"\n{stats['papers']} papers -> {stats['chunks']} chunks in {CHUNKS_FILE}")
         if stats["failed"]:
             print(f"Skipped: {', '.join(stats['failed'])}")
+        return
+
+    if args.command == "search":
+        from rag.corpus import load_chunks
+        from rag.embedder import PAPER_MODEL, Embedder
+        from rag.hybrid import MODES, HybridRetriever
+        from rag.reranker import Reranker
+        retriever = HybridRetriever(load_chunks(), Embedder(PAPER_MODEL), Reranker())
+        for mode in (MODES if args.compare else (args.mode,)):
+            print(f"\n=== {mode} ===")
+            for rank, c in enumerate(retriever.retrieve(args.query, mode=mode,
+                                                        k=3 if args.compare else args.k), 1):
+                print(f"#{rank} [{c['id']}] page {c['page']}  score={c['score']:.3f}")
+                print(f"   {c['title']}")
+                print(f"   {c['text'][:220]}...")
         return
 
     from rag.embedder import Embedder

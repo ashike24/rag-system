@@ -6,8 +6,10 @@
 #   .\run.ps1 eval                       run the retrieval evaluation
 #   .\run.ps1 corpus-search              pick the arXiv papers and list their titles
 #   .\run.ps1 corpus                     download, extract and chunk the papers
+#   .\run.ps1 search "question"          hybrid search + reranking over the papers
+#   .\run.ps1 compare "question"         top 3 from each of the 4 retrieval modes
 param(
-    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus")]
+    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare")]
     [string]$Command = "eval",
     [Parameter(Position = 1)][string]$Text = ""
 )
@@ -31,4 +33,6 @@ switch ($Command) {
     "eval"  { & $python main.py eval }
     "corpus-search" { & $python main.py corpus-search }
     "corpus" { & $python main.py corpus }
+    "search" { & $python main.py search $Text }
+    "compare" { & $python main.py search $Text --compare }
 }

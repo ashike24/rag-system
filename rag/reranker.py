@@ -17,3 +17,10 @@ class Reranker:
         scores = self.model.predict(pairs, show_progress_bar=False)
         ranked = sorted(zip(candidates, scores), key=lambda item: -item[1])
         return [(chunk, float(score)) for (chunk, _), score in ranked[:top_k]]
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        """Relevance score of each text for the query (higher is better)."""
+        if not texts:
+            return []
+        scores = self.model.predict([(query, t) for t in texts], show_progress_bar=False)
+        return [float(x) for x in scores]
