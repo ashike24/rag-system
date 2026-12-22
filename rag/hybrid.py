@@ -78,3 +78,35 @@ class DenseIndex:
         top = np.argsort(-scores)[:k]
         return [(self.ids[i], float(scores[i])) for i in top]
 
+
+class HybridRetriever:
+    def __init__(self, chunks: list[dict], embedder, reranker=None,
+                 pool: int = 30, cache_dir: Path = INDEX_DIR):
+        self.by_id = {c["id"]: c for c in chunks}
+        self.bm25 = BM25Index(chunks)
+        self.dense = DenseIndex(chunks, embedder, cache_dir)
+        self.reranker = reranker
+        self.pool = pool  # candidates each method contributes before fusion / reranking
+
+    def retrieve(self, query: str, mode: str = "hybrid+rerank", k: int = 5) -> list[dict]:
+        """Top-k chunks as dicts with an added 'score' field."""
+        if mode not in MODES:
+            raise ValueError(f"mode must be one of {MODES}")
+        if mode == "bm25":
+            ranked = self.bm25.search(query, k)
+        elif mode == "dense":
+            ranked = self.dense.search(query, k)
+        else:
+            fused = reciprocal_rank_fusion([
+                [cid for cid, _ in self.bm25.search(query, self.pool)],
+                [cid for cid, _ in self.dense.search(query, self.pool)],
+            ])
+            if mode == "hybrid":
+                ranked = fused[:k]
+            else:
+                if self.reranker is None:
+                    raise ValueError("hybrid+rerank needs a reranker")
+                candidates = [cid for cid, _ in fused[:self.pool]]
+                scores = self.reranker.score(query, [chunk_text(self.by_id[c]) for c in candidates])
+                ranked = sorted(zip(candidates, scores), key=lambda item: -item[1])[:k]
+        return [{**self.by_id[cid], "score": score} for cid, score in ranked]
