@@ -73,3 +73,10 @@ class AgenticRAG:
                 picked.append(chunks[n - 1])
         result.trace.append(f"graded {len(chunks)} chunks: {len(picked)} relevant")
         return picked
+
+    def _rewrite(self, result: RAGResult, question: str) -> str:
+        text = self._call(result, prompts.REWRITE_SYSTEM,
+                          prompts.REWRITE_USER.format(question=question),
+                          json_mode=True, max_tokens=60)
+        query = str(parse_json(text).get("query", "")).strip()
+        return query or question
