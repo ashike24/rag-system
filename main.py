@@ -7,6 +7,7 @@
   python main.py corpus                 download, extract and chunk those papers
   python main.py search "question"      hybrid search + reranking over the papers
   python main.py search "q" --compare   top 3 from each of the 4 retrieval modes
+  python main.py answer "question"      answer from the papers with the agentic pipeline
 """
 import argparse
 import os
@@ -37,6 +38,10 @@ def main() -> None:
     p_search.add_argument("--k", type=int, default=5)
     p_search.add_argument("--compare", action="store_true",
                           help="show the top 3 from every retrieval mode")
+    p_answer = sub.add_parser("answer", help="answer a question from the papers")
+    p_answer.add_argument("question")
+    p_answer.add_argument("--pipeline", default="agentic",
+                          choices=["naive", "hybrid", "hybrid+grade", "agentic"])
     args = parser.parse_args()
     if os.name == "nt":
         os.system("")  # turn on coloured output in the Windows console
@@ -69,6 +74,34 @@ def main() -> None:
                 print(f"#{rank} [{c['id']}] page {c['page']}  score={c['score']:.3f}")
                 print(f"   {c['title']}")
                 print(f"   {c['text'][:220]}...")
+        return
+
+    if args.command == "answer":
+        import urllib.error
+        from rag.agentic import PIPELINES, AgenticRAG
+        from rag.corpus import load_chunks
+        from rag.embedder import PAPER_MODEL, Embedder
+        from rag.hybrid import HybridRetriever
+        from rag.llm import OllamaClient
+        from rag.reranker import Reranker
+        retriever = HybridRetriever(load_chunks(), Embedder(PAPER_MODEL), Reranker())
+        rag = AgenticRAG(retriever, OllamaClient(), PIPELINES[args.pipeline])
+        try:
+            result = rag.run(args.question)
+        except urllib.error.URLError:
+            print("Could not reach Ollama. Open the Ollama app (or run 'ollama serve') and try again.")
+            return
+        print(f"\nPipeline: {args.pipeline}")
+        for step in result.trace:
+            print(f"  - {step}")
+        print(f"\nAnswer:\n{result.answer}")
+        if result.cited_chunks:
+            by_id = retriever.by_id
+            print("\nSources:")
+            for i, cid in enumerate(result.cited_chunks, 1):
+                print(f"  {cid}  {by_id[cid]['title']} (page {by_id[cid]['page']})")
+        print(f"\n{result.llm_calls} LLM calls, {result.prompt_tokens + result.completion_tokens} tokens, "
+              f"{result.seconds:.1f} s")
         return
 
     from rag.embedder import Embedder

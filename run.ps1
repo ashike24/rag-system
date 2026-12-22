@@ -8,8 +8,9 @@
 #   .\run.ps1 corpus                     download, extract and chunk the papers
 #   .\run.ps1 search "question"          hybrid search + reranking over the papers
 #   .\run.ps1 compare "question"         top 3 from each of the 4 retrieval modes
+#   .\run.ps1 answer "question"          answer from the papers (needs Ollama running)
 param(
-    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare")]
+    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare", "answer")]
     [string]$Command = "eval",
     [Parameter(Position = 1)][string]$Text = ""
 )
@@ -35,4 +36,5 @@ switch ($Command) {
     "corpus" { & $python main.py corpus }
     "search" { & $python main.py search $Text }
     "compare" { & $python main.py search $Text --compare }
+    "answer" { & $python main.py answer $Text }
 }
