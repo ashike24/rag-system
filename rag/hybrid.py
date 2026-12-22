@@ -49,3 +49,32 @@ class BM25Index:
         top = np.argsort(-scores)[:k]
         return [(self.ids[i], float(scores[i])) for i in top]
 
+
+class DenseIndex:
+    """Chunk embeddings, cached on disk and rebuilt only when chunks or model change."""
+
+    def __init__(self, chunks: list[dict], embedder, cache_dir: Path = INDEX_DIR):
+        self.ids = [c["id"] for c in chunks]
+        self.embedder = embedder
+        digest = hashlib.sha256(embedder.model_name.encode())
+        for c in chunks:
+            digest.update(chunk_text(c).encode())
+        fingerprint = digest.hexdigest()
+
+        vec_path, meta_path = cache_dir / "vectors.npy", cache_dir / "meta.json"
+        if meta_path.exists() and vec_path.exists() and \
+                json.loads(meta_path.read_text())["fingerprint"] == fingerprint:
+            self.vectors = np.load(vec_path)
+        else:
+            print(f"Embedding {len(chunks)} chunks with {embedder.model_name} (one-time)...")
+            self.vectors = embedder.embed([chunk_text(c) for c in chunks], progress=True)
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            np.save(vec_path, self.vectors)
+            meta_path.write_text(json.dumps({"fingerprint": fingerprint,
+                                             "model": embedder.model_name}))
+
+    def search(self, query: str, k: int) -> list[tuple[str, float]]:
+        scores = self.vectors @ self.embedder.embed_query(query)
+        top = np.argsort(-scores)[:k]
+        return [(self.ids[i], float(scores[i])) for i in top]
+
