@@ -23,7 +23,7 @@ ANSWER_USER = """Sources:
 {sources}
 
 Question: {question}
-Answer in at most 4 sentences."""
+Answer in at most 4 sentences. End every sentence with the number of the source it comes from, like [1]."""
 
 REFUSAL = "I can't answer that from the papers in this collection."
 INSUFFICIENT = "INSUFFICIENT"
