@@ -45,3 +45,31 @@ def format_sources(chunks: list[dict]) -> str:
     return "\n\n".join(f"[{i}] ({c['title']}, page {c['page']}) {c['text']}"
                        for i, c in enumerate(chunks, start=1))
 
+
+class AgenticRAG:
+    def __init__(self, retriever, llm, config: PipelineConfig):
+        self.retriever, self.llm, self.config = retriever, llm, config
+
+    def _call(self, result: RAGResult, system: str, user: str, json_mode: bool = False,
+              max_tokens: int = 400) -> str:
+        response = self.llm.chat(system, user, json_mode=json_mode, max_tokens=max_tokens)
+        result.llm_calls += 1
+        result.prompt_tokens += response.prompt_tokens
+        result.completion_tokens += response.completion_tokens
+        result.seconds += response.seconds
+        return response.text
+
+    def _grade(self, result: RAGResult, question: str, chunks: list[dict]) -> list[dict]:
+        text = self._call(result, prompts.GRADE_SYSTEM,
+                          prompts.GRADE_USER.format(question=question, sources=format_sources(chunks)),
+                          json_mode=True, max_tokens=60)
+        picked = []
+        for value in parse_json(text).get("relevant", []):
+            try:
+                n = int(value)
+            except (TypeError, ValueError):
+                continue
+            if 1 <= n <= len(chunks) and chunks[n - 1] not in picked:
+                picked.append(chunks[n - 1])
+        result.trace.append(f"graded {len(chunks)} chunks: {len(picked)} relevant")
+        return picked
