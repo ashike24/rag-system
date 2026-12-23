@@ -2,6 +2,7 @@
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
@@ -40,15 +41,26 @@ class OllamaClient:
     def chat(self, system: str, user: str, json_mode: bool = False,
              max_tokens: int = 400) -> LLMResponse:
         body = json.dumps(self.build_payload(system, user, json_mode, max_tokens)).encode()
-        request = urllib.request.Request(self.url, data=body,
-                                         headers={"Content-Type": "application/json"})
         start = time.perf_counter()
-        with urllib.request.urlopen(request, timeout=self.timeout) as response:
-            data = json.loads(response.read())
+        data = self._post_with_retries(body)
         return LLMResponse(text=data["message"]["content"].strip(),
                            prompt_tokens=data.get("prompt_eval_count", 0),
                            completion_tokens=data.get("eval_count", 0),
                            seconds=time.perf_counter() - start)
+
+    def _post_with_retries(self, body: bytes, attempts: int = 3, wait: float = 5.0) -> dict:
+        """Retry server errors (5xx), which Ollama returns while a model is still loading."""
+        for attempt in range(1, attempts + 1):
+            request = urllib.request.Request(self.url, data=body,
+                                             headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    return json.loads(response.read())
+            except urllib.error.HTTPError as err:
+                detail = err.read().decode(errors="replace")[:300]
+                if err.code < 500 or attempt == attempts:
+                    raise RuntimeError(f"Ollama returned {err.code}: {detail}") from err
+                time.sleep(wait * attempt)
 
 
 def parse_json(text: str) -> dict:

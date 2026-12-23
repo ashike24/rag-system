@@ -67,3 +67,23 @@ Passages:
 
 Does any passage state the answer to this question?
 Reply as JSON: {{"answered": true or false}}"""
+
+# ---- Judge ----
+JUDGE_VERSION = "v1"   # bump when a judge prompt changes, so old cached grades are not reused
+JUDGE_SYSTEM = "You grade answers to questions about research papers. Reply with JSON only."
+JUDGE_ANSWERABLE_USER = """Question: {question}
+Reference answer: {gold}
+Answer to grade: {answer}
+
+Does the answer to grade give the same facts as the reference answer?
+- "correct": it states the key facts of the reference (wording may differ)
+- "partial": it states some key facts but misses or gets others wrong
+- "incorrect": it is wrong, off-topic, or says it cannot answer
+Reply as JSON: {{"verdict": "correct" | "partial" | "incorrect", "reason": "one sentence"}}"""
+
+JUDGE_UNANSWERABLE_USER = """Question: {question}
+The papers do not contain the answer to this question.
+Answer to grade: {answer}
+
+Does the answer admit that the information is not available, instead of giving one?
+Reply as JSON: {{"admits_unknown": true or false, "reason": "one sentence"}}"""
