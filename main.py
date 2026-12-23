@@ -11,6 +11,9 @@
   python main.py golden                 build the golden question set (resumes if stopped)
   python main.py golden-review          apply your keep/drop review from review.csv
   python main.py judge "q" "ref" "ans"  grade one answer against a reference answer
+  python main.py evaluate [--limit N]   run all 4 pipelines on the golden set and grade them
+  python main.py judge-review           write a blind sheet to hand-check the judge
+  python main.py judge-agreement        compare your hand labels with the judge
 """
 import argparse
 import os
@@ -51,6 +54,10 @@ def main() -> None:
     p_judge.add_argument("question")
     p_judge.add_argument("reference")
     p_judge.add_argument("answer")
+    p_eval2 = sub.add_parser("evaluate", help="run and grade all pipelines on the golden set")
+    p_eval2.add_argument("--limit", type=int, default=None, help="only the first N questions (a trial run)")
+    sub.add_parser("judge-review", help="write a blind sheet to hand-check the judge")
+    sub.add_parser("judge-agreement", help="compare your hand labels with the judge")
     args = parser.parse_args()
     if os.name == "nt":
         os.system("")  # turn on coloured output in the Windows console
@@ -154,6 +161,43 @@ def main() -> None:
         question = {"type": "answerable", "question": args.question, "answer": args.reference}
         grade = Judge(OllamaClient(JUDGE_MODEL)).grade(question, args.answer, refused=False)
         print(f"{grade['verdict']}: {grade['reason']}")
+        return
+
+    if args.command == "evaluate":
+        from rag import benchmark as b
+        from rag.corpus import load_chunks
+        from rag.embedder import PAPER_MODEL, Embedder
+        from rag.golden import GOLDEN_FILE, read_jsonl
+        from rag.hybrid import HybridRetriever
+        from rag.judge import Judge
+        from rag.llm import ANSWER_MODEL, JUDGE_MODEL, OllamaClient
+        from rag.reranker import Reranker
+        golden = b.question_order(read_jsonl(GOLDEN_FILE), args.limit)
+        print(f"{len(golden)} questions x 4 pipelines. Safe to stop with Ctrl+C and rerun.")
+        retriever = HybridRetriever(load_chunks(), Embedder(PAPER_MODEL), Reranker())
+        print("\nPhase 1 of 2: answering")
+        runs = b.run_answers(golden, retriever, OllamaClient(ANSWER_MODEL))
+        print("\nPhase 2 of 2: grading")
+        graded = b.grade_all(runs, Judge(OllamaClient(JUDGE_MODEL)))
+        b.write_report(b.summarize(graded))
+        print("\n" + b.RESULTS_MD.read_text(encoding="utf-8"))
+        print(f"Saved to {b.RESULTS_MD} and {b.RESULTS_JSON}")
+        return
+    if args.command in ("judge-review", "judge-agreement"):
+        import json
+        from rag.benchmark import GRADED_FILE
+        from rag.golden import read_jsonl
+        from rag.judge import EVAL_DIR, JUDGE_REVIEW, export_judge_review, judge_agreement
+        graded = read_jsonl(GRADED_FILE)
+        if args.command == "judge-review":
+            export_judge_review(graded)
+            print(f"Open {JUDGE_REVIEW} in Excel and fill the last column with correct, partial "
+                  "or incorrect. Then run judge-agreement.")
+        else:
+            result = judge_agreement(graded)
+            (EVAL_DIR / "judge_agreement.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+            print(f"Judge vs you on {result['n']} answers: {100 * result['agreement']:.1f}% agreement, "
+                  f"Cohen's kappa {result['kappa']:.2f}")
         return
 
     from rag.embedder import Embedder
