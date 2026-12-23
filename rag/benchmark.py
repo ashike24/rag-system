@@ -103,3 +103,30 @@ def paired_diff(a: list[float], b: list[float], n: int = BOOTSTRAP, seed: int = 
     return {"diff": statistics.fmean(diffs), "ci": [low, high],
             "significant": low > 0 or high < 0}
 
+
+def summarize(graded: list[dict], baseline: str = "naive") -> dict:
+    by_pipe: dict[str, list[dict]] = {}
+    for g in graded:
+        by_pipe.setdefault(g["pipeline"], []).append(g)
+    for rows in by_pipe.values():
+        rows.sort(key=lambda r: r["qid"])
+    report = {"n_answerable": sum(r["type"] == "answerable" for r in by_pipe[baseline]),
+              "n_unanswerable": sum(r["type"] == "unanswerable" for r in by_pipe[baseline]),
+              "pipelines": {}}
+    base_scores = _scores(by_pipe[baseline])
+    for name, rows in by_pipe.items():
+        scores = _scores(rows)
+        seconds = sorted(r["seconds"] for r in rows)
+        entry = {metric: {"mean": statistics.fmean(v) if v else float("nan"), "ci": list(bootstrap_ci(v))}
+                 for metric, v in scores.items()}
+        entry["cost"] = {"llm_calls": statistics.fmean(r["llm_calls"] for r in rows),
+                         "tokens": statistics.fmean(r["tokens"] for r in rows),
+                         "seconds_mean": statistics.fmean(seconds),
+                         "seconds_p50": seconds[len(seconds) // 2],
+                         "seconds_p90": seconds[min(len(seconds) - 1, int(0.9 * len(seconds)))]}
+        if name != baseline:
+            entry["vs_" + baseline] = {m: paired_diff(scores[m], base_scores[m])
+                                       for m in ("accuracy", "over_refusal", "correct_refusal")}
+        report["pipelines"][name] = entry
+    return report
+
