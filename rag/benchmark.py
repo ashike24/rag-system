@@ -71,3 +71,19 @@ def grade_all(runs: dict[str, list[dict]], judge, log=print) -> list[dict]:
             f.write(json.dumps(g, ensure_ascii=False) + "\n")
     return graded
 
+
+def _scores(rows: list[dict]) -> dict[str, list[float]]:
+    """Per-question 0/1 (or 0.5) values for each metric, so they can be bootstrapped."""
+    ans = [r for r in rows if r["type"] == "answerable"]
+    una = [r for r in rows if r["type"] == "unanswerable"]
+    answered = [r for r in ans if not r["refused"]]
+    return {
+        "accuracy": [float(r["verdict"] == "correct") for r in ans],
+        "lenient_accuracy": [{"correct": 1.0, "partial": 0.5}.get(r["verdict"], 0.0) for r in ans],
+        "over_refusal": [float(r["verdict"] == "refused") for r in ans],
+        "correct_refusal": [float(r["verdict"] == "correct_refusal") for r in una],
+        "hallucination": [float(r["verdict"] == "hallucination") for r in una],
+        "evidence_recall": [float(r["source_chunk"] in r["used_chunks"]) for r in ans],
+        "citation_hit": [float(r["source_chunk"] in r["cited_chunks"]) for r in answered],
+    }
+
