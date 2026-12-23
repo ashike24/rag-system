@@ -92,3 +92,32 @@ class GoldenBuilder:
             if check.get("answerable") is not True:
                 rec["status"] = "failed_verification"
         return self._save(rec)
+
+    def near_miss(self, chunk: dict) -> dict:
+        rec = {"type": "unanswerable", "chunk_id": chunk["id"], "paper_id": chunk["paper_id"],
+               "page": chunk["page"], "status": "kept", "question": "", "answer": ""}
+        draft = self._ask(prompts.NEARMISS_SYSTEM,
+                          prompts.NEARMISS_USER.format(title=chunk["title"], text=chunk["text"]))
+        rec["question"] = str(draft.get("question", "")).strip()
+        if not is_standalone(rec["question"]):
+            rec["status"] = "not_standalone" if rec["question"] else "no_question"
+        else:
+            hits = self.retriever.retrieve(rec["question"], mode="hybrid+rerank", k=self.check_k)
+            check = self._ask(prompts.CORPUS_CHECK_SYSTEM,
+                              prompts.CORPUS_CHECK_USER.format(question=rec["question"],
+                                                               sources=format_sources(hits)))
+            if check.get("answered") is not False:
+                rec["status"] = "answered_in_corpus"
+        return self._save(rec)
+
+    def run(self, answer_chunks: list[dict], nearmiss_chunks: list[dict], log=print) -> list[dict]:
+        jobs = [("answerable", c) for c in answer_chunks] + [("unanswerable", c) for c in nearmiss_chunks]
+        records = []
+        for i, (kind, chunk) in enumerate(jobs, start=1):
+            rec = self.done.get((kind, chunk["id"]))
+            if rec is None:
+                rec = self.answerable(chunk) if kind == "answerable" else self.near_miss(chunk)
+                log(f"[{i}/{len(jobs)}] {kind:12s} {rec['status']:20s} {rec['question'][:70]}")
+            records.append(rec)
+        return records
+
