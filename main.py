@@ -10,6 +10,7 @@
   python main.py answer "question"      answer from the papers with the agentic pipeline
   python main.py golden                 build the golden question set (resumes if stopped)
   python main.py golden-review          apply your keep/drop review from review.csv
+  python main.py judge "q" "ref" "ans"  grade one answer against a reference answer
 """
 import argparse
 import os
@@ -46,6 +47,10 @@ def main() -> None:
                           choices=["naive", "hybrid", "hybrid+grade", "agentic"])
     sub.add_parser("golden", help="build the golden question set")
     sub.add_parser("golden-review", help="apply the hand review in data/golden/review.csv")
+    p_judge = sub.add_parser("judge", help="grade one answer against a reference answer")
+    p_judge.add_argument("question")
+    p_judge.add_argument("reference")
+    p_judge.add_argument("answer")
     args = parser.parse_args()
     if os.name == "nt":
         os.system("")  # turn on coloured output in the Windows console
@@ -141,6 +146,14 @@ def main() -> None:
         summary = apply_review()
         print(f"Reviewed {summary['reviewed']}: kept {summary['kept']}, dropped {len(summary['dropped'])}. "
               f"Golden set now has {summary['golden_size']} questions.")
+        return
+
+    if args.command == "judge":
+        from rag.judge import Judge
+        from rag.llm import JUDGE_MODEL, OllamaClient
+        question = {"type": "answerable", "question": args.question, "answer": args.reference}
+        grade = Judge(OllamaClient(JUDGE_MODEL)).grade(question, args.answer, refused=False)
+        print(f"{grade['verdict']}: {grade['reason']}")
         return
 
     from rag.embedder import Embedder
