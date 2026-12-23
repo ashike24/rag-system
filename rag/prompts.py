@@ -27,3 +27,43 @@ Answer in at most 4 sentences. End every sentence with the number of the source 
 
 REFUSAL = "I can't answer that from the papers in this collection."
 INSUFFICIENT = "INSUFFICIENT"
+
+# ---- Golden set ----
+QGEN_SYSTEM = "You write exam questions about research papers. Reply with JSON only."
+QGEN_USER = """Passage from the paper "{title}":
+{text}
+
+Write one question that this passage answers, and its short answer.
+The question must make sense on its own: name the method, model or dataset instead of
+saying "this paper" or "the authors". Ask about a fact, number, method or finding.
+If the passage has no clear fact to ask about (only equations, references or noise),
+reply {{"question": ""}}.
+Reply as JSON: {{"question": "...", "answer": "..."}}"""
+
+VERIFY_SYSTEM = "You check exam questions against a source passage. Reply with JSON only."
+VERIFY_USER = """Passage:
+{text}
+
+Question: {question}
+
+Can the question be answered using only this passage?
+Reply as JSON: {{"answerable": true or false}}"""
+
+NEARMISS_SYSTEM = "You write tricky exam questions about research papers. Reply with JSON only."
+NEARMISS_USER = """Passage from the paper "{title}":
+{text}
+
+Write one specific question on this passage's topic that the passage does NOT answer,
+but that a reader might expect it to: for example a number, dataset, comparison or
+setting that is not stated. The question must make sense on its own: name the method,
+model or dataset instead of saying "this paper".
+Reply as JSON: {{"question": "..."}}"""
+
+CORPUS_CHECK_SYSTEM = "You check whether any passage answers a question. Reply with JSON only."
+CORPUS_CHECK_USER = """Question: {question}
+
+Passages:
+{sources}
+
+Does any passage state the answer to this question?
+Reply as JSON: {{"answered": true or false}}"""

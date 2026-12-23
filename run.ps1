@@ -9,8 +9,10 @@
 #   .\run.ps1 search "question"          hybrid search + reranking over the papers
 #   .\run.ps1 compare "question"         top 3 from each of the 4 retrieval modes
 #   .\run.ps1 answer "question"          answer from the papers (needs Ollama running)
+#   .\run.ps1 golden                     build the golden question set (resumes if stopped)
+#   .\run.ps1 golden-review              apply your keep/drop review from review.csv
 param(
-    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare", "answer")]
+    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare", "answer", "golden", "golden-review")]
     [string]$Command = "eval",
     [Parameter(Position = 1)][string]$Text = ""
 )
@@ -37,4 +39,6 @@ switch ($Command) {
     "search" { & $python main.py search $Text }
     "compare" { & $python main.py search $Text --compare }
     "answer" { & $python main.py answer $Text }
+    "golden" { & $python main.py golden }
+    "golden-review" { & $python main.py golden-review }
 }
