@@ -11,8 +11,12 @@
 #   .\run.ps1 answer "question"          answer from the papers (needs Ollama running)
 #   .\run.ps1 golden                     build the golden question set (resumes if stopped)
 #   .\run.ps1 golden-review              apply your keep/drop review from review.csv
+#   .\run.ps1 evaluate                   run and grade all 4 pipelines (resumes if stopped)
+#   .\run.ps1 evaluate 10                trial run on the first 10 questions
+#   .\run.ps1 judge-review               write a blind sheet to hand-check the judge
+#   .\run.ps1 judge-agreement            compare your hand labels with the judge
 param(
-    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare", "answer", "golden", "golden-review")]
+    [Parameter(Position = 0)][ValidateSet("setup", "test", "embed", "ask", "eval", "corpus-search", "corpus", "search", "compare", "answer", "golden", "golden-review", "evaluate", "judge-review", "judge-agreement")]
     [string]$Command = "eval",
     [Parameter(Position = 1)][string]$Text = ""
 )
@@ -41,4 +45,7 @@ switch ($Command) {
     "answer" { & $python main.py answer $Text }
     "golden" { & $python main.py golden }
     "golden-review" { & $python main.py golden-review }
+    "evaluate" { if ($Text) { & $python main.py evaluate --limit $Text } else { & $python main.py evaluate } }
+    "judge-review" { & $python main.py judge-review }
+    "judge-agreement" { & $python main.py judge-agreement }
 }
