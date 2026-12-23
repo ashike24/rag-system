@@ -121,3 +121,35 @@ class GoldenBuilder:
             records.append(rec)
         return records
 
+
+def assemble(records: list[dict], n_answerable: int = 120, n_unanswerable: int = 30,
+             seed: int = SEED) -> list[dict]:
+    rng = random.Random(seed)
+    kept = {kind: [r for r in records if r["type"] == kind and r["status"] == "kept"]
+            for kind in ("answerable", "unanswerable")}
+    chosen = (rng.sample(kept["answerable"], min(n_answerable, len(kept["answerable"])))
+              + rng.sample(kept["unanswerable"], min(n_unanswerable, len(kept["unanswerable"]))))
+    return [{"id": f"g{i:03d}", "type": r["type"], "question": r["question"],
+             "answer": r["answer"], "source_chunk": r["chunk_id"] if r["type"] == "answerable" else None,
+             "paper_id": r["paper_id"], "page": r["page"]}
+            for i, r in enumerate(chosen, start=1)]
+
+
+def filter_stats(records: list[dict]) -> dict:
+    stats: dict[str, dict[str, int]] = {}
+    for r in records:
+        stats.setdefault(r["type"], {}).setdefault(r["status"], 0)
+        stats[r["type"]][r["status"]] += 1
+    return stats
+
+
+def write_jsonl(rows: list[dict], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
