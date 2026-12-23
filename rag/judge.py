@@ -1,0 +1,71 @@
+"""Grade pipeline answers against the golden set with a local LLM judge.
+
+Refusals are graded by rule, without an LLM call. Every LLM grade is cached on disk,
+keyed by the judge model, prompt version and the exact texts, so reruns are free.
+The judge is validated against hand labels with percent agreement and Cohen's kappa.
+"""
+import csv
+import hashlib
+import json
+import random
+from pathlib import Path
+
+from . import prompts
+from .llm import parse_json
+
+EVAL_DIR = Path("data/eval")
+JUDGE_CACHE = EVAL_DIR / "judge_cache.jsonl"
+JUDGE_REVIEW = EVAL_DIR / "judge_review.csv"
+LABELS = ("correct", "partial", "incorrect")
+
+# Verdicts, by question type:
+#   answerable:   correct | partial | incorrect | refused (counts as an over-refusal)
+#   unanswerable: correct_refusal | hallucination
+
+
+class Judge:
+    def __init__(self, llm, cache_file: Path = JUDGE_CACHE):
+        self.llm, self.cache_file = llm, cache_file
+        self.cache: dict[str, dict] = {}
+        self.llm_calls = 0
+        if cache_file.exists():
+            for line in cache_file.read_text(encoding="utf-8").splitlines():
+                rec = json.loads(line)
+                self.cache[rec["key"]] = rec["grade"]
+
+    def _key(self, *parts: str) -> str:
+        text = "\x1f".join((getattr(self.llm, "model", "?"), prompts.JUDGE_VERSION) + parts)
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    def _cached_ask(self, key: str, user: str) -> dict:
+        if key not in self.cache:
+            reply = self.llm.chat(prompts.JUDGE_SYSTEM, user, json_mode=True, max_tokens=120)
+            self.llm_calls += 1
+            grade = parse_json(reply.text)
+            self.cache[key] = grade
+            self.cache_file.parent.mkdir(parents=True, exist_ok=True)
+            with self.cache_file.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"key": key, "grade": grade}, ensure_ascii=False) + "\n")
+        return self.cache[key]
+
+    def grade(self, question: dict, answer: str, refused: bool) -> dict:
+        """question is a golden-set row; returns {"verdict": ..., "reason": ...}."""
+        if question["type"] == "unanswerable":
+            if refused:
+                return {"verdict": "correct_refusal", "reason": "refused"}
+            key = self._key("unanswerable", question["question"], answer)
+            raw = self._cached_ask(key, prompts.JUDGE_UNANSWERABLE_USER.format(
+                question=question["question"], answer=answer))
+            ok = raw.get("admits_unknown") is True
+            return {"verdict": "correct_refusal" if ok else "hallucination",
+                    "reason": str(raw.get("reason", ""))}
+
+        if refused:
+            return {"verdict": "refused", "reason": "refused an answerable question"}
+        key = self._key("answerable", question["question"], question["answer"], answer)
+        raw = self._cached_ask(key, prompts.JUDGE_ANSWERABLE_USER.format(
+            question=question["question"], gold=question["answer"], answer=answer))
+        verdict = str(raw.get("verdict", "")).strip().lower()
+        return {"verdict": verdict if verdict in LABELS else "incorrect",
+                "reason": str(raw.get("reason", ""))}
+
