@@ -8,6 +8,8 @@
   python main.py search "question"      hybrid search + reranking over the papers
   python main.py search "q" --compare   top 3 from each of the 4 retrieval modes
   python main.py answer "question"      answer from the papers with the agentic pipeline
+  python main.py golden                 build the golden question set (resumes if stopped)
+  python main.py golden-review          apply your keep/drop review from review.csv
 """
 import argparse
 import os
@@ -42,6 +44,8 @@ def main() -> None:
     p_answer.add_argument("question")
     p_answer.add_argument("--pipeline", default="agentic",
                           choices=["naive", "hybrid", "hybrid+grade", "agentic"])
+    sub.add_parser("golden", help="build the golden question set")
+    sub.add_parser("golden-review", help="apply the hand review in data/golden/review.csv")
     args = parser.parse_args()
     if os.name == "nt":
         os.system("")  # turn on coloured output in the Windows console
@@ -102,6 +106,41 @@ def main() -> None:
                 print(f"  {cid}  {by_id[cid]['title']} (page {by_id[cid]['page']})")
         print(f"\n{result.llm_calls} LLM calls, {result.prompt_tokens + result.completion_tokens} tokens, "
               f"{result.seconds:.1f} s")
+        return
+
+    if args.command == "golden":
+        import json
+        from rag import golden as g
+        from rag.corpus import load_chunks
+        from rag.embedder import PAPER_MODEL, Embedder
+        from rag.hybrid import HybridRetriever
+        from rag.llm import JUDGE_MODEL, OllamaClient
+        from rag.reranker import Reranker
+        chunks = load_chunks()
+        answer_chunks = g.sample_chunks(chunks, per_paper=3)
+        nearmiss_chunks = g.sample_chunks(chunks, per_paper=1, seed=g.SEED + 1,
+                                          exclude={c["id"] for c in answer_chunks})
+        print(f"{len(answer_chunks)} chunks for answerable questions, "
+              f"{len(nearmiss_chunks)} for near-miss questions. Safe to stop with Ctrl+C and rerun.")
+        retriever = HybridRetriever(chunks, Embedder(PAPER_MODEL), Reranker())
+        builder = g.GoldenBuilder(OllamaClient(JUDGE_MODEL), retriever)
+        records = builder.run(answer_chunks, nearmiss_chunks)
+        golden = g.assemble(records)
+        g.write_jsonl(golden, g.GOLDEN_FILE)
+        g.write_review_sheet(golden, {c["id"]: c for c in chunks})
+        stats = g.filter_stats(records)
+        (g.GOLDEN_DIR / "build_stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
+        print(f"\nFilter results: {json.dumps(stats)}")
+        n_ans = sum(x["type"] == "answerable" for x in golden)
+        print(f"Golden set: {len(golden)} questions ({n_ans} answerable, {len(golden) - n_ans} near-miss)"
+              f" -> {g.GOLDEN_FILE}")
+        print(f"Review sheet: {g.REVIEW_FILE} (fill the verdict column with keep or drop)")
+        return
+    if args.command == "golden-review":
+        from rag.golden import apply_review
+        summary = apply_review()
+        print(f"Reviewed {summary['reviewed']}: kept {summary['kept']}, dropped {len(summary['dropped'])}. "
+              f"Golden set now has {summary['golden_size']} questions.")
         return
 
     from rag.embedder import Embedder
