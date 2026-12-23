@@ -153,3 +153,32 @@ def write_jsonl(rows: list[dict], path: Path) -> None:
 def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
+
+def write_review_sheet(golden: list[dict], chunks_by_id: dict, path: Path = REVIEW_FILE,
+                       n: int = 40, seed: int = SEED) -> None:
+    """A random sample to check by hand in Excel: fill the verdict column with keep or drop."""
+    sample = random.Random(seed).sample(golden, min(n, len(golden)))
+    with path.open("w", encoding="utf-8-sig", newline="") as f:  # utf-8-sig opens cleanly in Excel
+        writer = csv.writer(f)
+        writer.writerow(["id", "type", "question", "gold_answer", "source_text", "verdict", "note"])
+        for g in sorted(sample, key=lambda g: g["id"]):
+            source = chunks_by_id[g["source_chunk"]]["text"] if g["source_chunk"] else ""
+            writer.writerow([g["id"], g["type"], g["question"], g["answer"], source, "", ""])
+
+
+def apply_review(golden_path: Path = GOLDEN_FILE, review_path: Path = REVIEW_FILE,
+                 summary_path: Path = REVIEW_SUMMARY) -> dict:
+    """Drop the questions marked 'drop' and record how many passed the review."""
+    with review_path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    verdicts = {r["id"]: r["verdict"].strip().lower() for r in rows}
+    missing = [i for i, v in verdicts.items() if v not in ("keep", "drop")]
+    if missing:
+        raise ValueError(f"Fill the verdict column with keep or drop for: {', '.join(missing)}")
+    dropped = {i for i, v in verdicts.items() if v == "drop"}
+    golden = [g for g in read_jsonl(golden_path) if g["id"] not in dropped]
+    write_jsonl(golden, golden_path)
+    summary = {"reviewed": len(verdicts), "kept": len(verdicts) - len(dropped),
+               "dropped": sorted(dropped), "golden_size": len(golden)}
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
