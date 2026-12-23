@@ -55,3 +55,40 @@ def is_standalone(question: str) -> bool:
     return (question.endswith("?") and len(question.split()) >= 5
             and not NOT_STANDALONE.search(question))
 
+
+class GoldenBuilder:
+    def __init__(self, llm, retriever=None, cache_file: Path = CANDIDATES_FILE, check_k: int = 8):
+        self.llm, self.retriever, self.cache_file, self.check_k = llm, retriever, cache_file, check_k
+        self.done: dict[tuple[str, str], dict] = {}
+        if cache_file.exists():
+            for line in cache_file.read_text(encoding="utf-8").splitlines():
+                rec = json.loads(line)
+                self.done[(rec["type"], rec["chunk_id"])] = rec
+
+    def _ask(self, system: str, user: str) -> dict:
+        return parse_json(self.llm.chat(system, user, json_mode=True, max_tokens=200).text)
+
+    def _save(self, rec: dict) -> dict:
+        self.cache_file.parent.mkdir(parents=True, exist_ok=True)
+        with self.cache_file.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        self.done[(rec["type"], rec["chunk_id"])] = rec
+        return rec
+
+    def answerable(self, chunk: dict) -> dict:
+        rec = {"type": "answerable", "chunk_id": chunk["id"], "paper_id": chunk["paper_id"],
+               "page": chunk["page"], "status": "kept", "question": "", "answer": ""}
+        draft = self._ask(prompts.QGEN_SYSTEM,
+                          prompts.QGEN_USER.format(title=chunk["title"], text=chunk["text"]))
+        rec["question"] = str(draft.get("question", "")).strip()
+        rec["answer"] = str(draft.get("answer", "")).strip()
+        if not rec["question"] or not rec["answer"]:
+            rec["status"] = "no_question"
+        elif not is_standalone(rec["question"]):
+            rec["status"] = "not_standalone"
+        else:
+            check = self._ask(prompts.VERIFY_SYSTEM,
+                              prompts.VERIFY_USER.format(text=chunk["text"], question=rec["question"]))
+            if check.get("answerable") is not True:
+                rec["status"] = "failed_verification"
+        return self._save(rec)
