@@ -1,0 +1,56 @@
+"""Run every pipeline on the golden set, grade the answers, and report metrics with
+95% bootstrap confidence intervals.
+
+Two phases, so the 4 GB GPU never swaps models mid-run:
+  1. answers: all pipelines answer all questions with the small answer model
+  2. grading: the judge model grades every answer
+Both phases save as they go, so an interrupted run resumes where it stopped.
+"""
+import json
+import random
+import statistics
+from pathlib import Path
+
+from .agentic import PIPELINES, AgenticRAG
+from .golden import read_jsonl
+from .judge import EVAL_DIR
+
+RUNS_DIR = EVAL_DIR / "runs"
+GRADED_FILE = EVAL_DIR / "graded.jsonl"
+RESULTS_JSON = EVAL_DIR / "results.json"
+RESULTS_MD = EVAL_DIR / "results.md"
+SEED = 13
+BOOTSTRAP = 2000
+
+
+def question_order(golden: list[dict], limit: int | None = None) -> list[dict]:
+    """A fixed shuffle, so a --limit trial run still mixes both question types."""
+    order = sorted(golden, key=lambda q: q["id"])
+    random.Random(SEED).shuffle(order)
+    return order[:limit] if limit else order
+
+
+def run_answers(golden: list[dict], retriever, llm, pipelines: dict = PIPELINES,
+                runs_dir: Path = RUNS_DIR, log=print) -> dict[str, list[dict]]:
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for name, cfg in pipelines.items():
+        path = runs_dir / f"{name}.jsonl"
+        done = {r["qid"]: r for r in read_jsonl(path)} if path.exists() else {}
+        rag = AgenticRAG(retriever, llm, cfg)
+        todo = [q for q in golden if q["id"] not in done]
+        for i, q in enumerate(todo, start=1):
+            r = rag.run(q["question"])
+            row = {"row_id": f"{name}:{q['id']}", "pipeline": name, "qid": q["id"], "type": q["type"],
+                   "question": q["question"], "gold": q["answer"], "source_chunk": q["source_chunk"],
+                   "answer": r.answer, "refused": r.refused, "used_chunks": r.used_chunks,
+                   "cited_chunks": r.cited_chunks, "queries": r.queries, "llm_calls": r.llm_calls,
+                   "tokens": r.prompt_tokens + r.completion_tokens, "seconds": round(r.seconds, 3)}
+            with path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            done[q["id"]] = row
+            log(f"[{name} {i}/{len(todo)}] {'refused' if r.refused else 'answered'} "
+                f"{r.llm_calls} calls {r.seconds:.1f}s  {q['question'][:60]}")
+        out[name] = [done[q["id"]] for q in golden]
+    return out
+
