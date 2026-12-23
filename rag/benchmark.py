@@ -87,3 +87,19 @@ def _scores(rows: list[dict]) -> dict[str, list[float]]:
         "citation_hit": [float(r["source_chunk"] in r["cited_chunks"]) for r in answered],
     }
 
+
+def bootstrap_ci(values: list[float], n: int = BOOTSTRAP, seed: int = SEED) -> tuple[float, float]:
+    if not values:
+        return (float("nan"), float("nan"))
+    rng = random.Random(seed)
+    means = sorted(statistics.fmean(rng.choices(values, k=len(values))) for _ in range(n))
+    return (means[int(0.025 * n)], means[int(0.975 * n) - 1])
+
+
+def paired_diff(a: list[float], b: list[float], n: int = BOOTSTRAP, seed: int = SEED) -> dict:
+    """Mean of a - b over the same questions, with a paired bootstrap 95% CI."""
+    diffs = [x - y for x, y in zip(a, b)]
+    low, high = bootstrap_ci(diffs, n, seed)
+    return {"diff": statistics.fmean(diffs), "ci": [low, high],
+            "significant": low > 0 or high < 0}
+
