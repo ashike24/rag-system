@@ -80,3 +80,39 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
     expected = sum((a.count(l) / n) * (b.count(l) / n) for l in labels)
     return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
 
+
+def export_judge_review(graded: list[dict], path: Path = JUDGE_REVIEW, n: int = 40,
+                        seed: int = 11) -> None:
+    """Sample graded answerable rows for hand labelling. The judge's verdict is hidden
+    so the hand labels are not influenced by it."""
+    pool = [g for g in graded if g["type"] == "answerable" and g["verdict"] in LABELS]
+    sample = random.Random(seed).sample(pool, min(n, len(pool)))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["row_id", "question", "reference_answer", "pipeline_answer",
+                         "your_verdict (correct / partial / incorrect)"])
+        for g in sample:
+            writer.writerow([g["row_id"], g["question"], g["gold"], g["answer"], ""])
+
+
+def judge_agreement(graded: list[dict], path: Path = JUDGE_REVIEW) -> dict:
+    """Compare hand labels in the review sheet with the judge's verdicts."""
+    by_row = {g["row_id"]: g["verdict"] for g in graded}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))[1:]
+    human, judge, missing = [], [], []
+    for row in rows:
+        label = row[4].strip().lower()
+        if label not in LABELS:
+            missing.append(row[0])
+            continue
+        human.append(label)
+        judge.append(by_row[row[0]])
+    if missing:
+        raise ValueError(f"Label these rows with correct, partial or incorrect: {', '.join(missing)}")
+    confusion = {h: {j: 0 for j in LABELS} for h in LABELS}
+    for h, j in zip(human, judge):
+        confusion[h][j] += 1
+    return {"n": len(human), "agreement": sum(h == j for h, j in zip(human, judge)) / len(human),
+            "kappa": cohen_kappa(human, judge), "confusion_human_by_judge": confusion}
