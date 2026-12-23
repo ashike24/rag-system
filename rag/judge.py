@@ -69,3 +69,14 @@ class Judge:
         return {"verdict": verdict if verdict in LABELS else "incorrect",
                 "reason": str(raw.get("reason", ""))}
 
+
+def cohen_kappa(a: list[str], b: list[str]) -> float:
+    """Agreement between two raters beyond what chance alone would give (1 = perfect)."""
+    if len(a) != len(b) or not a:
+        raise ValueError("need two equal-length, non-empty label lists")
+    n = len(a)
+    observed = sum(x == y for x, y in zip(a, b)) / n
+    labels = set(a) | set(b)
+    expected = sum((a.count(l) / n) * (b.count(l) / n) for l in labels)
+    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
+
