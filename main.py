@@ -8,7 +8,7 @@
   python main.py search "question"      hybrid search + reranking over the papers
   python main.py search "q" --compare   top 3 from each of the 4 retrieval modes
   python main.py answer "question"      answer from the papers with the agentic pipeline
-  python main.py golden                 build the golden question set (resumes if stopped)
+  python main.py golden [--quick]       build the golden question set (resumes if stopped)
   python main.py golden-review          apply your keep/drop review from review.csv
   python main.py judge "q" "ref" "ans"  grade one answer against a reference answer
   python main.py evaluate [--limit N]   run all 4 pipelines on the golden set and grade them
@@ -48,7 +48,9 @@ def main() -> None:
     p_answer.add_argument("question")
     p_answer.add_argument("--pipeline", default="agentic",
                           choices=["naive", "hybrid", "hybrid+grade", "agentic"])
-    sub.add_parser("golden", help="build the golden question set")
+    p_golden = sub.add_parser("golden", help="build the golden question set")
+    p_golden.add_argument("--quick", action="store_true",
+                          help="stop at 30 answerable and 10 near-miss questions")
     sub.add_parser("golden-review", help="apply the hand review in data/golden/review.csv")
     p_judge = sub.add_parser("judge", help="grade one answer against a reference answer")
     p_judge.add_argument("question")
@@ -136,8 +138,9 @@ def main() -> None:
               f"{len(nearmiss_chunks)} for near-miss questions. Safe to stop with Ctrl+C and rerun.")
         retriever = HybridRetriever(chunks, Embedder(PAPER_MODEL), Reranker())
         builder = g.GoldenBuilder(OllamaClient(JUDGE_MODEL), retriever)
-        records = builder.run(answer_chunks, nearmiss_chunks)
-        golden = g.assemble(records)
+        targets = (30, 10) if args.quick else None
+        records = builder.run(answer_chunks, nearmiss_chunks, targets=targets)
+        golden = g.assemble(records, *targets) if targets else g.assemble(records)
         g.write_jsonl(golden, g.GOLDEN_FILE)
         g.write_review_sheet(golden, {c["id"]: c for c in chunks})
         stats = g.filter_stats(records)

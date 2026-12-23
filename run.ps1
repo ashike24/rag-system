@@ -10,6 +10,7 @@
 #   .\run.ps1 compare "question"         top 3 from each of the 4 retrieval modes
 #   .\run.ps1 answer "question"          answer from the papers (needs Ollama running)
 #   .\run.ps1 golden                     build the golden question set (resumes if stopped)
+#   .\run.ps1 golden quick               small set: 30 answerable + 10 near-miss questions
 #   .\run.ps1 golden-review              apply your keep/drop review from review.csv
 #   .\run.ps1 evaluate                   run and grade all 4 pipelines (resumes if stopped)
 #   .\run.ps1 evaluate 10                trial run on the first 10 questions
@@ -43,7 +44,7 @@ switch ($Command) {
     "search" { & $python main.py search $Text }
     "compare" { & $python main.py search $Text --compare }
     "answer" { & $python main.py answer $Text }
-    "golden" { & $python main.py golden }
+    "golden" { if ($Text -eq "quick") { & $python main.py golden --quick } else { & $python main.py golden } }
     "golden-review" { & $python main.py golden-review }
     "evaluate" { if ($Text) { & $python main.py evaluate --limit $Text } else { & $python main.py evaluate } }
     "judge-review" { & $python main.py judge-review }
