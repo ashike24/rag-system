@@ -54,3 +54,20 @@ def run_answers(golden: list[dict], retriever, llm, pipelines: dict = PIPELINES,
         out[name] = [done[q["id"]] for q in golden]
     return out
 
+
+def grade_all(runs: dict[str, list[dict]], judge, log=print) -> list[dict]:
+    graded = []
+    total = sum(len(rows) for rows in runs.values())
+    for i, row in enumerate((r for rows in runs.values() for r in rows), start=1):
+        calls_before = judge.llm_calls
+        g = judge.grade({"type": row["type"], "question": row["question"], "answer": row["gold"]},
+                        row["answer"], row["refused"])
+        graded.append({**row, **g})
+        if judge.llm_calls > calls_before:
+            log(f"[grade {i}/{total}] {row['pipeline']:13s} {g['verdict']}")
+    GRADED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with GRADED_FILE.open("w", encoding="utf-8") as f:
+        for g in graded:
+            f.write(json.dumps(g, ensure_ascii=False) + "\n")
+    return graded
+
