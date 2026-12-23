@@ -130,3 +130,42 @@ def summarize(graded: list[dict], baseline: str = "naive") -> dict:
         report["pipelines"][name] = entry
     return report
 
+
+def _pct(m: dict) -> str:
+    return f"{100 * m['mean']:.1f}% [{100 * m['ci'][0]:.1f}, {100 * m['ci'][1]:.1f}]"
+
+
+def render_markdown(report: dict, baseline: str = "naive") -> str:
+    lines = [f"# Evaluation results",
+             "",
+             f"{report['n_answerable']} answerable and {report['n_unanswerable']} near-miss questions. "
+             "Values are means with 95% bootstrap confidence intervals.",
+             "",
+             "| Pipeline | Accuracy | Lenient accuracy | Over-refusal | Correct refusal (near-miss) "
+             "| Evidence recall | LLM calls | Tokens | Latency p50 / p90 |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for name, e in report["pipelines"].items():
+        c = e["cost"]
+        lines.append(f"| {name} | {_pct(e['accuracy'])} | {_pct(e['lenient_accuracy'])} | "
+                     f"{_pct(e['over_refusal'])} | {_pct(e['correct_refusal'])} | "
+                     f"{_pct(e['evidence_recall'])} | {c['llm_calls']:.2f} | {c['tokens']:.0f} | "
+                     f"{c['seconds_p50']:.1f} s / {c['seconds_p90']:.1f} s |")
+    lines += ["", f"## Paired differences vs {baseline} (same questions, 95% CI)", "",
+              "| Pipeline | Accuracy | Over-refusal | Correct refusal |", "|---|---|---|---|"]
+    for name, e in report["pipelines"].items():
+        if name == baseline:
+            continue
+        cells = []
+        for m in ("accuracy", "over_refusal", "correct_refusal"):
+            d = e["vs_" + baseline][m]
+            mark = " *" if d["significant"] else ""
+            cells.append(f"{100 * d['diff']:+.1f} pts [{100 * d['ci'][0]:+.1f}, {100 * d['ci'][1]:+.1f}]{mark}")
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    lines += ["", "\\* the 95% CI excludes zero.", ""]
+    return "\n".join(lines)
+
+
+def write_report(report: dict) -> None:
+    RESULTS_JSON.parent.mkdir(parents=True, exist_ok=True)
+    RESULTS_JSON.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    RESULTS_MD.write_text(render_markdown(report), encoding="utf-8")
