@@ -110,17 +110,40 @@ class GoldenBuilder:
                 rec["status"] = "answered_in_corpus"
         return self._save(rec)
 
-    def run(self, answer_chunks: list[dict], nearmiss_chunks: list[dict], log=print) -> list[dict]:
-        jobs = [("answerable", c) for c in answer_chunks] + [("unanswerable", c) for c in nearmiss_chunks]
-        records = []
+    def run(self, answer_chunks: list[dict], nearmiss_chunks: list[dict], log=print,
+            targets: tuple[int, int] | None = None) -> list[dict]:
+        """Process chunks, near-miss ones spread among the answerable ones so a run stopped
+        early still has both kinds. With targets=(answerable, near-miss), stop once that
+        many questions of each kind have been kept."""
+        jobs = interleave([("answerable", c) for c in answer_chunks],
+                          [("unanswerable", c) for c in nearmiss_chunks])
         for i, (kind, chunk) in enumerate(jobs, start=1):
-            rec = self.done.get((kind, chunk["id"]))
-            if rec is None:
-                rec = self.answerable(chunk) if kind == "answerable" else self.near_miss(chunk)
-                log(f"[{i}/{len(jobs)}] {kind:12s} {rec['status']:20s} {rec['question'][:70]}")
-            records.append(rec)
-        return records
+            if targets and self._kept("answerable") >= targets[0] \
+                    and self._kept("unanswerable") >= targets[1]:
+                log(f"Reached {targets[0]} answerable and {targets[1]} near-miss questions; stopping.")
+                break
+            if (kind, chunk["id"]) in self.done:
+                continue
+            rec = self.answerable(chunk) if kind == "answerable" else self.near_miss(chunk)
+            log(f"[{i}/{len(jobs)}] {kind:12s} {rec['status']:20s} {rec['question'][:70]}")
+        return list(self.done.values())
 
+    def _kept(self, kind: str) -> int:
+        return sum(r["type"] == kind and r["status"] == "kept" for r in self.done.values())
+
+
+def interleave(first: list, second: list) -> list:
+    """Spread `second` evenly through `first`."""
+    if not second:
+        return list(first)
+    step = max(1, len(first) // len(second))
+    out, j = [], 0
+    for i, item in enumerate(first, start=1):
+        out.append(item)
+        if i % step == 0 and j < len(second):
+            out.append(second[j])
+            j += 1
+    return out + second[j:]
 
 def assemble(records: list[dict], n_answerable: int = 120, n_unanswerable: int = 30,
              seed: int = SEED) -> list[dict]:
