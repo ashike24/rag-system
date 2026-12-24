@@ -1,0 +1,11 @@
+{
+  "answerable": {
+    "kept": 86,
+    "not_standalone": 23
+  },
+  "unanswerable": {
+    "kept": 10,
+    "answered_in_corpus": 44,
+    "not_standalone": 6
+  }
+}
