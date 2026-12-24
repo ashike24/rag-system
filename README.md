@@ -79,6 +79,21 @@ Evidence recall is the share of answerable questions where the chunk the questio
 3. **Grades**: `llama3.1:8b` marks each answer correct, partial or incorrect against the reference. Refusals are graded by rule.
 4. **Statistics**: 95% bootstrap confidence intervals, plus paired differences against the naive pipeline.
 
+## Limitations
+
+- **Small scale.** 30 questions (22 answerable, 8 near-miss), so the confidence intervals are wide: one near-miss question is worth 12.5 points.
+- **The golden set is not hand-reviewed, and it contains errors.** For example, g035 asks for the spatial resolution of GraphCast and is labelled near-miss, but the GraphCast paper in the corpus does answer it (0.25°). A pipeline that answers it correctly is therefore marked wrong, or credited with a refusal it did not make. Some answerable questions are also too vague to have one right answer, such as g006, "What is the name of the equation being solved in the figures?".
+- **The judge is not hand-reviewed, and it makes mistakes.** For g028 the reference is 20057; naive and hybrid both answered 28817, and the judge marked naive correct and hybrid incorrect. For g022 it accepted 0.0065 against a reference of 0.0091. The accuracy figures should be read as rough.
+- **The same model wrote the questions and graded the answers.** `llama3.1:8b` did both, so its blind spots affect both sides.
+- **Evidence recall is a lower bound.** Chunks overlap and papers repeat facts, so a pipeline can find the answer in a chunk other than the labelled one, as naive did for g014.
+
+## Next steps
+
+- Run the full set of 120 answerable and 30 near-miss questions (`.\run.ps1 golden`, then `.\run.ps1 evaluate`).
+- Hand-review the golden set: fill in `data/golden/review.csv`, then run `.\run.ps1 golden-review`.
+- Measure how far the judge can be trusted: label the blind sheet from `.\run.ps1 judge-review`, then run `.\run.ps1 judge-agreement` for percent agreement and Cohen's kappa.
+- Try a stronger chunk grader, since the 3B grader discards evidence that retrieval had found.
+
 ## Run it (Windows PowerShell)
 
 Needs Python 3.10+, Git and [Ollama](https://ollama.com).
