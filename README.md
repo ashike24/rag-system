@@ -1,79 +1,81 @@
-# RAG System: Embeddings, Retrieval Evaluation and Reranking
+# Agentic RAG over arXiv Papers, with an Evaluation
 
-A small, fully local Retrieval-Augmented Generation (RAG) retrieval pipeline, built and run from PowerShell.
+A fully local Retrieval-Augmented Generation system that answers questions from research papers, cites its sources, and refuses when the papers do not contain the answer. Four pipeline designs are compared on the same questions, so each added step has to show what it is worth.
 
-## Problem statement
-
-Build the retrieval half of a RAG system and prove that it works with numbers:
-
-1. **Vector embeddings**: split a knowledge base into chunks and turn each chunk into a vector, e.g. `chunk -> [0.12, -0.48, 0.91, ...]`.
-2. **Retrieval**: for a user question, find the most similar chunks using cosine similarity.
-3. **Retrieval evaluation**: on a labelled question set, check whether the right chunk is in the top 5 (hit@k, MRR).
-4. **Reranking**: re-score the retrieved candidates with a cross-encoder so the best chunk moves to rank 1, and measure the gain.
+- **Corpus**: 49 arXiv papers (25 on physics-informed neural networks, 24 on machine-learning weather forecasting) split into 3,157 chunks.
+- **Hardware**: everything runs on a laptop with a 4 GB RTX 2050, using models served by Ollama.
 
 ## How it works
 
 ```
-knowledge_base.md
-      |  chunker.py        one chunk per paragraph, tagged with its section
-      v
-   chunks  --embedder.py-->  vectors (all-MiniLM-L6-v2, 384 dims)  --> index/ (cached)
-                                   |
-question --embedder.py--> vector --+--> vector_store.py: top 20 by cosine similarity
-                                   |
-                                   v
-                     reranker.py: cross-encoder (ms-marco-MiniLM-L-6-v2) -> top 5
-                                   |
-                                   v
-                 evaluate.py: is the answer chunk in the top 5? hit@1/3/5, MRR
+question
+   |
+   +--> BM25 (keywords) -------+
+   |                           +--> Reciprocal Rank Fusion --> cross-encoder rerank --> top 5
+   +--> bge-small (vectors) ---+                                                          |
+                                                                                          v
+        +---------------- rewrite the query, once <---- none relevant ---- LLM grades the chunks
+        |                                                                                 |
+        +--> search and grade again --> still none: refuse                            relevant
+                                                                                          v
+                                                                          answer with [n] citations
 ```
 
-| Stage | Model / method | Why |
-|---|---|---|
-| Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | Small, fast on CPU, good quality |
-| Retrieval | Dot product of normalised vectors (cosine) | Exact search, enough for small corpora |
-| Reranking | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Reads question and chunk together, so it ranks more precisely |
-| Evaluation | hit@k, Mean Reciprocal Rank | "Right chunk in the top 5?" as a number |
+The four pipelines switch these steps on one at a time:
+
+| Pipeline | Retrieval | Grades chunks | Rewrites the query |
+|---|---|---|---|
+| naive | vectors only | no | no |
+| hybrid | BM25 + vectors + rerank | no | no |
+| hybrid+grade | BM25 + vectors + rerank | yes | no |
+| agentic | BM25 + vectors + rerank | yes | yes, once |
+
+All four can also refuse at the answer step, when the model says the sources are insufficient.
+
+| Role | Model |
+|---|---|
+| Embeddings | `BAAI/bge-small-en-v1.5` |
+| Reranking | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| Grading chunks, rewriting, answering | `qwen2.5:3b` |
+| Writing golden questions, judging answers | `llama3.1:8b` |
 
 ## Run it (Windows PowerShell)
 
-Needs Python 3.10+ and Git. The first run downloads two small models (about 100 MB).
+Needs Python 3.10+, Git and [Ollama](https://ollama.com).
 
 ```powershell
-.\run.ps1 setup                                  # create .venv and install packages
-.\run.ps1 test                                   # unit tests
-.\run.ps1 embed "chunk"                          # chunk -> [0.12, -0.48, 0.91, ...]
-.\run.ps1 ask "I forgot my password, what now?"  # top 5 chunks after reranking
-.\run.ps1 eval                                   # retrieval vs retrieval + rerank
+ollama pull qwen2.5:3b
+ollama pull llama3.1:8b
+.\run.ps1 setup                  # create .venv and install packages
+.\run.ps1 corpus                 # download, extract and chunk the papers
+.\run.ps1 answer "question"      # answer with the agentic pipeline, with sources
+.\run.ps1 compare "question"     # top 3 chunks from each retrieval mode
+.\run.ps1 golden quick           # 30 answerable + 10 near-miss questions
+.\run.ps1 evaluate 30            # run and grade all 4 pipelines on 30 questions
 ```
 
-If PowerShell blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass` first.
+`golden` and `evaluate` save as they go, so they resume if stopped. If PowerShell blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass` first.
 
 ## Project structure
 
 ```
 rag/
-  chunker.py       split markdown into chunks
-  embedder.py      text -> normalised vectors
-  vector_store.py  numpy vector index, saved to disk
-  retriever.py     build/load index, top-k search
-  reranker.py      cross-encoder reranking
-  metrics.py       hit@k and MRR
-  evaluate.py      runs the evaluation and writes results/eval_report.md
+  arxiv.py, corpus.py       pick and download the papers
+  pdf_text.py, paper_chunker.py   PDF text -> overlapping 180-word chunks
+  hybrid.py                 BM25, dense, RRF fusion and reranking
+  embedder.py, reranker.py  embedding model and cross-encoder
+  agentic.py                the 4 pipelines: grade, rewrite, answer, refuse
+  llm.py, prompts.py        Ollama client and all prompts
+  golden.py                 builds the golden question set
+  judge.py                  LLM judge, blind review sheet, agreement
+  benchmark.py              runs and scores the pipelines
 data/
-  knowledge_base.md  sample help-center docs (fictional "Orbit Notes" app)
-  eval_set.json      17 questions with the text their answer chunk must contain
-tests/               pytest unit tests
-main.py              command line interface
-run.ps1              PowerShell runner
+  corpus/papers.json        the selected arXiv papers
+  golden/                   golden set, candidate log, review sheet
+  eval/                     answers, grades and results
+main.py, run.ps1            command line interface
 ```
 
-## Results
+## Version 1: retrieval on a small help-center corpus
 
-Run `.\run.ps1 eval` and the full table is saved to [`results/eval_report.md`](results/eval_report.md).
-
-## Ideas for next steps
-
-- Add the generation step: send the top chunks to an LLM to write the final answer.
-- Try hybrid search (BM25 + vectors).
-- Swap the numpy index for FAISS or Chroma for larger corpora.
+The project began as a retrieval-only pipeline (MiniLM embeddings plus reranking) over a sample knowledge base. It still runs with `.\run.ps1 ask "question"` and `.\run.ps1 eval`; its results are in [`results/eval_report.md`](results/eval_report.md).
