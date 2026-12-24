@@ -124,6 +124,8 @@ class GoldenBuilder:
                 break
             if (kind, chunk["id"]) in self.done:
                 continue
+            if targets and self._kept(kind) >= targets[kind == "unanswerable"]:
+                continue  # enough of this kind; spend the time on the other one
             rec = self.answerable(chunk) if kind == "answerable" else self.near_miss(chunk)
             log(f"[{i}/{len(jobs)}] {kind:12s} {rec['status']:20s} {rec['question'][:70]}")
         return list(self.done.values())
