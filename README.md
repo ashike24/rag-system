@@ -62,6 +62,16 @@ An asterisk would mark a 95% CI that excludes zero; none does.
 
 Copied from [`data/eval/results.md`](data/eval/results.md); every answer and grade is in [`graded.jsonl`](data/eval/graded.jsonl).
 
+Evidence recall is the share of answerable questions where the chunk the question was written from is among the chunks given to the answer model (after grading, for the pipelines that grade). Latency counts LLM time only, not retrieval.
+
+### Findings
+
+1. **Hybrid search with reranking finds the right evidence far more often.** Evidence recall is 90.9% for hybrid against 45.5% for naive vector search, and the two intervals do not overlap. This metric is computed by rule, so it does not depend on the judge.
+2. **That did not show up as higher accuracy.** Naive and hybrid both score 81.8%. No paired difference in accuracy or refusals excludes zero, so this run cannot rank the pipelines on answer quality. Judge errors in naive's favour (see Limitations) also blur the comparison.
+3. **Chunk grading by a 3B model loses good evidence.** Adding the grading step drops evidence recall from 90.9% to 45.5%. In two cases (g004, g029) the graded pipelines refused questions that naive and hybrid both answered correctly.
+4. **The agentic loop costs more without a measured gain.** It averages 2.10 LLM calls and 2,686 tokens per question against 1.00 and 1,715 for naive, with 72.7% accuracy. The query rewrite ran on only 2 of 30 questions and rescued neither: one ended in a wrong refusal (g029), and the other was a near-miss question (g034).
+5. **Grading does make the system refuse outright more often.** On the 8 near-miss questions, naive and hybrid each gave an explicit refusal 2 times, hybrid+grade 6 times and agentic 5 times. The "Correct refusal" column hides this, because the judge also credits answers it reads as admitting the information is missing, and it was too generous in doing so.
+
 ## How the evaluation works
 
 1. **Golden set**: `llama3.1:8b` writes a question and short answer from a sampled chunk, then a second call checks that the chunk really answers it. Near-miss questions are on a paper's topic but should have no answer in the corpus; one is kept only if the model finds no answer in the top 8 passages from hybrid search. Filter counts are in [`build_stats.json`](data/golden/build_stats.json).
