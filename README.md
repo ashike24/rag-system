@@ -39,6 +39,13 @@ All four can also refuse at the answer step, when the model says the sources are
 | Grading chunks, rewriting, answering | `qwen2.5:3b` |
 | Writing golden questions, judging answers | `llama3.1:8b` |
 
+## How the evaluation works
+
+1. **Golden set**: `llama3.1:8b` writes a question and short answer from a sampled chunk, then a second call checks that the chunk really answers it. Near-miss questions are on a paper's topic but should have no answer in the corpus; one is kept only if the model finds no answer in the top 8 passages from hybrid search. Filter counts are in [`build_stats.json`](data/golden/build_stats.json).
+2. **Answers**: every pipeline answers the same questions with `qwen2.5:3b` at temperature 0.
+3. **Grades**: `llama3.1:8b` marks each answer correct, partial or incorrect against the reference. Refusals are graded by rule.
+4. **Statistics**: 95% bootstrap confidence intervals, plus paired differences against the naive pipeline.
+
 ## Run it (Windows PowerShell)
 
 Needs Python 3.10+, Git and [Ollama](https://ollama.com).
