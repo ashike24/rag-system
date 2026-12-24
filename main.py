@@ -134,6 +134,9 @@ def main() -> None:
         answer_chunks = g.sample_chunks(chunks, per_paper=3)
         nearmiss_chunks = g.sample_chunks(chunks, per_paper=1, seed=g.SEED + 1,
                                           exclude={c["id"] for c in answer_chunks})
+        if args.quick:  # few near-miss drafts survive the corpus check, so add spare chunks
+            used = {c["id"] for c in answer_chunks + nearmiss_chunks}
+            nearmiss_chunks += g.sample_chunks(chunks, per_paper=3, seed=g.SEED + 2, exclude=used)
         print(f"{len(answer_chunks)} chunks for answerable questions, "
               f"{len(nearmiss_chunks)} for near-miss questions. Safe to stop with Ctrl+C and rerun.")
         retriever = HybridRetriever(chunks, Embedder(PAPER_MODEL), Reranker())
